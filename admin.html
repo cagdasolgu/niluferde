@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=76">
+<link rel="stylesheet" href="assets/style.css?v=77">
 </head>
 <body>
 <div id="site-header"></div>
@@ -49,6 +49,7 @@
       <a class="side-link" href="yoklama.html"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>Bilet Kontrol / Yoklama ↗</a>
       <span class="side-group">Site İçeriği</span>
       <button data-t="banners"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 15 5-5 4 4 3-3 8 8"/></svg>Bannerlar</button>
+      <button data-t="cards"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="6" height="12" rx="1.5"/><rect x="9" y="6" width="6" height="12" rx="1.5"/><rect x="16" y="6" width="6" height="12" rx="1.5"/></svg>Ana Sayfa Kartları</button>
       <button data-t="site"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site Görselleri</button>
     </nav>
     <div class="admin-main">
@@ -169,6 +170,18 @@
       <div class="table-wrap"><table>
         <thead><tr><th>Görsel</th><th>Başlık</th><th>Bağlantı</th><th>Sıra</th><th>Aktif</th><th></th></tr></thead>
         <tbody id="bannerBody"></tbody>
+      </table></div>
+    </section>
+
+    <!-- ANA SAYFA KARTLARI -->
+    <section id="tab-cards" style="display:none">
+      <div class="toolbar" style="justify-content:space-between">
+        <p class="muted">Ana sayfada bannerın altında kayan hizmet kartları. Görsel oranı <b>16:9</b> (ör. 800×450 px) önerilir. Sığmayan kartlar oklarla kaydırılır.</p>
+        <button class="btn lg" id="newCard">+ Yeni Kart</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Görsel</th><th>Başlık</th><th>Bağlantı</th><th>Sıra</th><th>Yayında</th><th></th></tr></thead>
+        <tbody id="cardBody"></tbody>
       </table></div>
     </section>
 
@@ -693,6 +706,26 @@
   </div>
 </div>
 
+<!-- Ana sayfa kartı formu -->
+<div class="overlay" id="hcModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="hcTitle">Yeni Kart</h3><button class="x" data-close aria-label="Kapat">×</button></div>
+    <form id="hcForm" novalidate>
+      <label>Görsel (16:9 önerilir)</label>
+      <div class="img-field" id="hcImgField"><div class="img-prev" style="width:160px;height:90px"></div><input type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div>
+      <label for="hcName">Başlık</label><input id="hcName" maxlength="60" required placeholder="ör. Ücretsiz Atölyeler">
+      <label for="hcSub">Alt yazı (isteğe bağlı)</label><input id="hcSub" maxlength="80" placeholder="ör. Kısa dönem kurs ve atölyeler">
+      <label for="hcHref">Tıklayınca gidilecek sayfa</label><input id="hcHref" required placeholder="ör. ucretsiz.html veya https://…">
+      <div class="row">
+        <div><label for="hcSort">Sıra</label><input id="hcSort" type="number" value="0"></div>
+        <div style="display:flex;align-items:flex-end"><label class="check"><input type="checkbox" id="hcActive" checked> <span>Yayında</span></label></div>
+      </div>
+      <p class="err" id="hcErr"></p>
+      <div class="actions"><button type="button" class="btn ghost lg" data-close>Vazgeç</button><button type="submit" class="btn lg">Kaydet</button></div>
+    </form>
+  </div>
+</div>
+
 <!-- Mekan formu -->
 <div class="overlay" id="venueModal">
   <div class="modal" role="dialog" aria-modal="true" style="max-width:640px">
@@ -912,6 +945,6 @@
     <pre id="mmBody" class="mail-pre"></pre>
   </div>
 </div>
-<script type="module" src="assets/admin.js?v=76"></script>
+<script type="module" src="assets/admin.js?v=77"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-import { sb, esc, $, errMsg, toast, mountChrome, initAccount, STATUS, cssUrl, safeHref, eligibility, requirementParts, isChildEvent, profileComplete, ageOn, loadGroups, eventCard, isUpcoming, dayKey as dKey, fmtDay as fDay, calButton, facilityCard } from './lib.js?v=76';
-import { SUPABASE_URL } from './config.js?v=76';
+import { sb, esc, $, errMsg, toast, mountChrome, initAccount, STATUS, cssUrl, safeHref, eligibility, requirementParts, isChildEvent, profileComplete, ageOn, loadGroups, eventCard, isUpcoming, dayKey as dKey, fmtDay as fDay, calButton, facilityCard } from './lib.js?v=77';
+import { SUPABASE_URL } from './config.js?v=77';
 
 const PAGE = document.body.dataset.page === 'free' ? 'free' : 'home';   // home: yakında olanlar · free: tüm ücretsiz kurslar
 // Ücretsiz/kayıtlı programlar sayfası: ?g=<üst kategori> ile personelin eklediği üst kategoriler de bu sayfada listelenir
@@ -492,7 +492,30 @@ $('#confirmBtn').addEventListener('click', async () => {
   refresh();
 });
 
+/* ---------- Ana sayfa hizmet kartları (home_cards; Yönetim → Ana Sayfa Kartları) ---------- */
+async function renderHomeCards() {
+  const box = $('#hizmetler'); if (!box) return;
+  const { data } = await sb.from('home_cards').select('title,subtitle,image_url,href').eq('is_active', true).order('sort').order('id');
+  if (!data?.length) return;
+  $('#hcTrack').innerHTML = data.map((c) => `<a class="hcard" href="${esc(safeHref(c.href))}">
+      <span class="hc-img" style="background-image:${cssUrl(c.image_url)}">${c.image_url ? '' : STAR}</span>
+      <span class="hc-foot"><span><b>${esc(c.title)}</b>${c.subtitle ? `<small>${esc(c.subtitle)}</small>` : ''}</span>${ARROW}</span></a>`).join('');
+  box.style.display = '';
+  const track = $('#hcTrack');
+  const step = () => (track.querySelector('.hcard')?.getBoundingClientRect().width || 260) + 16;
+  const sync = () => {
+    const over = track.scrollWidth > track.clientWidth + 4;
+    box.classList.toggle('scrollable', over);
+    $('#hcPrev').disabled = track.scrollLeft < 4;
+    $('#hcNext').disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+  };
+  $('#hcPrev').onclick = () => track.scrollBy({ left: -step(), behavior: 'smooth' });
+  $('#hcNext').onclick = () => track.scrollBy({ left: step(), behavior: 'smooth' });
+  track.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
+}
+
 /* ---------- Başlat ---------- */
+if (PAGE === 'home') renderHomeCards().catch(() => {});
 const banners = await load();
 if (banners !== false) {
   renderHero(banners); renderFacilities(); fillFilters(); fillOffices();
