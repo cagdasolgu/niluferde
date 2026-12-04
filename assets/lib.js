@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=73';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=74';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -51,6 +51,17 @@ export async function uploadImage(file, folder) {
 }
 
 /* ---------- Katılımcı bilgileri ve etkinlik şartları ---------- */
+/** Tesis türleri (veritabanı: venues.kind; 031_tesis_turleri.sql ile aynı anahtarlar) */
+export const VENUE_KINDS = [
+  { key: 'kulturevi', name: 'Kültürevleri ve sahneler' },
+  { key: 'akademi', name: 'Kadın ve Çocuk Akademileri' },
+  { key: 'kutuphane', name: 'Kütüphaneler ve yazıevleri' },
+  { key: 'muze', name: 'Müzeler' },
+  { key: 'egitim', name: 'Eğitim ve inovasyon merkezleri' },
+  { key: 'sivil', name: 'Sivil toplum alanları' },
+  { key: 'diger', name: 'Diğer tesisler' },
+];
+export const venueKindName = (k) => VENUE_KINDS.find((x) => x.key === k)?.name || 'Diğer tesisler';
 export const GENDERS = { kadin: 'Kadın', erkek: 'Erkek' };
 export const EDUCATION = {
   yok: 'Okula gitmiyor / eğitimi yok', okul_oncesi: 'Okul öncesi', ilkokul: 'İlkokul', ortaokul: 'Ortaokul',
@@ -242,8 +253,8 @@ export function mountChrome(active = '') {
             </div></div>
           <div class="dd"><a href="studyo.html" class="dd-top ${['studyo', 'salon', 'sanatci'].includes(active) ? 'active' : ''}" aria-haspopup="true">Başvurular <span class="caret">⌄</span></a>
             <div class="dd-menu"><a href="studyo.html">23 Nisan Müzik Stüdyosu<small class="dd-sub">Prova ve kayıt randevusu</small></a><a href="salon.html">Salon Tahsis Başvurusu<small class="dd-sub">Kurum ve kişiler için salon/sahne talebi</small></a><a href="sanatci.html">Sanatçı Başvurusu<small class="dd-sub">Belediye etkinliklerinde yer almak isteyen sanatçılar</small></a></div></div>
-          <div class="dd"><a href="index.html#tesisler" class="dd-top ${active === 'tesis' ? 'active' : ''}" aria-haspopup="true">Tesisler <span class="caret">⌄</span></a>
-            <div class="dd-menu" id="ddVen"><a href="index.html#tesisler">Tüm tesisler</a></div></div>
+          <div class="dd"><a href="tesisler.html" class="dd-top ${active === 'tesis' ? 'active' : ''}" aria-haspopup="true">Tesisler <span class="caret">⌄</span></a>
+            <div class="dd-menu" id="ddVen"><a href="tesisler.html">Tüm tesisler</a></div></div>
           <a href="haberler.html" ${active === 'haber' ? 'class="active"' : ''}>Haberler</a>
           <a href="hesabim.html" ${active === 'hesap' ? 'class="active"' : ''}>Kayıtlarım</a>
           <a href="index.html#sss">S.S.S.</a>
@@ -336,8 +347,13 @@ async function fillCategoryMenus() {
     if (deps?.length) $('#ddDept').innerHTML = deps.map((d) => `<a href="ucretsiz.html?d=${d.id}"><i class="udot" style="background:${esc(d.color || '#0092a8')}"></i>${esc(d.menu_name || d.name)}</a>`).join('');
     else $('#ddDeptWrap')?.remove();
   }
-  const { data: ven } = await sb.from('venues').select('id,name,sort').eq('is_active', true).order('sort').order('name');
-  if ($('#ddVen') && ven?.length) $('#ddVen').innerHTML = ven.map((v) => link(`tesis.html?id=${v.id}`, v.name)).join('');
+  // Tesisler: tek tek değil türlere göre (sayısıyla); boş türler gösterilmez
+  const { data: ven } = await sb.from('venues').select('id,kind').eq('is_active', true);
+  if ($('#ddVen') && ven?.length) {
+    const n = (k) => ven.filter((v) => (v.kind || 'diger') === k).length;
+    $('#ddVen').innerHTML = VENUE_KINDS.filter((k) => n(k.key)).map((k) => `<a href="tesisler.html?tur=${k.key}">${esc(k.name)} <small class="muted">(${n(k.key)})</small></a>`).join('')
+      + `<a href="tesisler.html" class="dd-all">Tüm tesisler →</a>`;
+  }
 }
 
 /** Oturum durumuna göre sağ üstteki hesap menüsünü günceller. Profil ve admin bilgisini döndürür. */
@@ -378,6 +394,22 @@ export const fmtDay = (d) => new Date(d).toLocaleDateString('tr-TR', { day: 'num
 const TICKET = '<svg class="i" viewBox="0 0 24 24"><path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>';
 const PIN_I = '<svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
 const CAL_I = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+const STAR_I = '<svg class="i" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
+/** Tesis kartı (ana sayfa şeridi ve Tesisler sayfası) — n: tesisteki etkinlik sayısı */
+export function facilityCard(v, img, n) {
+  // telefon: ilk numara (ör. "0224 413 27 37 / 0224 413 36 34"); konum: kayıtlı harita bağlantısı yoksa adresle arama
+  const ph = (v.phone || '').split(/[\/,;(]| - /)[0].replace(/\D/g, '');
+  const tel = ph ? (ph.startsWith('0') ? `+9${ph}` : ph.length === 10 ? `+90${ph}` : ph) : '';
+  const map = (/^https?:\/\//i.test(v.map_url || '') ? v.map_url : '') || (v.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${v.address}`)}` : '');
+  return `<article class="fcard">
+      <div class="fimg" style="background-image:${cssUrl(img?.image_url)}">${img ? '' : STAR_I}</div>
+      <h3><a class="fcard-link" href="tesis.html?id=${v.id}">${esc(v.name)}</a></h3>
+      <div class="meta faddr">${PIN_I}<span>${esc(v.address || 'Nilüfer')}</span></div>
+      <div class="ffoot"><span class="fcount">${n ? n + ' etkinlik' : 'Şu an açık etkinlik yok'}</span>
+        <span class="facts">${tel ? `<a class="fact" href="tel:${tel}" aria-label="${esc(v.name)} telefon: ${esc(v.phone)}" title="Ara: ${esc(v.phone)}"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></a>` : ''}
+        ${map ? `<a class="fact" href="${esc(map)}" target="_blank" rel="noopener" aria-label="${esc(v.name)} konumu haritada aç" title="Haritada aç"><svg viewBox="0 0 24 24"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></a>` : ''}</span></div>
+    </article>`;
+}
 
 /**
  * Biletli etkinlik kartı. `day` verilirse yalnızca o günün seans saatleri öne çıkar.

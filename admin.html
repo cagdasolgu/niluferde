@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=73">
+<link rel="stylesheet" href="assets/style.css?v=74">
 </head>
 <body>
 <div id="site-header"></div>
@@ -699,6 +699,7 @@
     <div class="modal-head"><h3 id="venueTitle">Yeni Mekan</h3><button class="x" data-close aria-label="Kapat">×</button></div>
     <form id="venueForm" novalidate>
       <label for="vName">Mekan adı</label><input id="vName" maxlength="120" required placeholder="ör. Nilüfer Sanat Merkezi">
+      <label for="vKind">Tesis türü <span class="muted" style="font-weight:400">(sitedeki Tesisler menüsünde bu başlık altında görünür)</span></label><select id="vKind"></select>
       <label for="vAddress">Adres</label><input id="vAddress" maxlength="250" placeholder="ör. Ataevler Mah. ... Nilüfer/Bursa">
       <div class="row">
         <div><label for="vPhone">Telefon (isteğe bağlı)</label><input id="vPhone" maxlength="30"></div>
@@ -911,6 +912,6 @@
     <pre id="mmBody" class="mail-pre"></pre>
   </div>
 </div>
-<script type="module" src="assets/admin.js?v=73"></script>
+<script type="module" src="assets/admin.js?v=74"></script>
 </body>
 </html>
