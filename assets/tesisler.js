@@ -1,5 +1,5 @@
 // Tesisler sayfası: türlere göre (tesisler.html?tur=<tür>) kartlı liste
-import { sb, $, esc, errMsg, mountChrome, initAccount, VENUE_KINDS, venueKindName, facilityCard } from './lib.js?v=77';
+import { sb, $, esc, errMsg, mountChrome, initAccount, VENUE_KINDS, venueKindName, facilityCard } from './lib.js?v=78';
 
 mountChrome('tesis');
 initAccount();
