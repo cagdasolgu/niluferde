@@ -1635,3 +1635,45 @@ img.logo-wait{visibility:hidden;min-width:150px}
   nav.main.open .dd-fly,nav.main.open .dd-sub-wrap:hover>.dd-fly{display:none !important}
   nav.main.open .fly-caret{display:none}
 }
+
+/* ---------- Ana sayfa hizmet kartları (spor.nilufer.bel.tr'deki gibi) ---------- */
+.hcards-sec{position:relative;margin-top:28px}
+.hc-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px) / 4);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
+.hc-track::-webkit-scrollbar{display:none}
+.hcard{scroll-snap-align:start;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);padding:10px;background:#fff;text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.hcard:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.hc-img{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:8px;background:var(--soft) center/cover no-repeat;color:var(--muted)}
+.hc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:0 2px 2px}
+.hc-foot b{display:block;font-size:15px;font-weight:600}
+.hc-foot small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.hc-foot .arrow{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.hcard:hover .hc-foot .arrow{background:var(--primary);color:#fff}
+.hc-arrow{display:none;position:absolute;top:calc(50% - 30px);z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12);align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
+.hc-arrow.prev{left:-18px}.hc-arrow.next{right:-18px}
+.hc-arrow:disabled{opacity:0;pointer-events:none}
+.hcards-sec.scrollable .hc-arrow{display:flex}
+@media (max-width:960px){.hc-track{grid-auto-columns:calc((100% - 16px) / 2.3)}}
+@media (max-width:560px){.hc-track{grid-auto-columns:72%}.hc-arrow{display:none !important}}
+
+/* ---------- Menü: Tesis Rezervasyonu ve sanatçı çağrısı ---------- */
+.dd-resv{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.dd-menu .dd-resv a{padding-left:24px}
+#ddVen .dd-resv a.resv-head{padding-left:12px;font-weight:700 !important;color:var(--primary) !important}
+.dd-menu.mega a.mega-foot{display:block !important;margin-top:6px;border-top:1px solid var(--line);border-radius:0;padding-top:10px;font-size:13px;color:var(--muted) !important;font-weight:500 !important;white-space:normal}
+.dd-menu.mega a.mega-foot b{color:var(--primary)}
+.dd:hover .dd-menu.mega.mega-l,.dd:focus-within .dd-menu.mega.mega-l{display:block}
+.mega-cols{display:flex;gap:6px}
+.mega-cols .mcol{width:210px;flex:none}
+@media (max-width:960px){nav.main.open .mega-cols{display:block}nav.main.open .mega-cols .mcol{width:auto}nav.main.open .dd-menu.mega a.mega-foot{padding-left:32px}}
+.artist-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:34px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft)}
+.artist-cta p{margin-top:4px;color:var(--muted);font-size:14px}
+
+/* ---------- Tesis Rezervasyonu sayfası ---------- */
+.resv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:20px}
+.resv-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:var(--text);background:#fff;transition:box-shadow .2s}
+.resv-card:hover{box-shadow:0 8px 22px rgba(0,0,0,.09)}
+.resv-img{aspect-ratio:16/7;background:var(--soft) center/cover no-repeat}
+.resv-body{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px}
+.resv-body b{font-size:18px;color:var(--primary)}
+.resv-body span{font-size:14px;color:var(--muted)}
+.resv-body .resv-go{color:var(--primary);font-weight:600;margin-top:4px}

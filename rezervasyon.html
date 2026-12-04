@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tesis Rezervasyonu | Nilüfer'de</title>
+<meta name="description" content="Nilüfer Belediyesi salonları ve 23 Nisan Müzik Stüdyosu için rezervasyon talebi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=77">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page">
+  <h1 class="page-title" style="margin-top:6px">Tesis Rezervasyonu</h1>
+  <p class="page-sub">Belediyemizin salonlarını ve müzik stüdyosunu etkinlik, prova ve kayıt için kullanabilirsiniz. Talebiniz incelendikten sonra rezervasyonunuz kesinleşir.</p>
+  <div class="resv-grid">
+    <a class="resv-card" href="salon.html">
+      <span class="resv-img" style="background-image:url('https://www.nilufer.bel.tr/i/bursanin/48.jpg')"></span>
+      <span class="resv-body"><b>Salon Rezervasyonu</b>
+        <span>Kurum, dernek, okul ve kişiler için kültür merkezlerimizdeki salon ve sahneler. Salonu ve tarihi seçin, etkinlik bilgilerinizi girin.</span>
+        <span class="resv-go">Salon seç →</span></span>
+    </a>
+    <a class="resv-card" href="studyo.html">
+      <span class="resv-img" style="background-image:url('https://www.nilufer.bel.tr/i/bursanin/432.jpg')"></span>
+      <span class="resv-body"><b>23 Nisan Müzik Stüdyosu</b>
+        <span>Prova ve kayıt için saatlik stüdyo rezervasyonu. Takvimden boş bir saat seçin; stüdyo görevlisi onayladığında kesinleşir.</span>
+        <span class="resv-go">Saat seç →</span></span>
+    </a>
+  </div>
+  <p class="muted" style="margin-top:18px">Taleplerinizin durumunu <a href="hesabim.html" style="color:var(--primary);font-weight:600">Kayıtlarım</a> sayfasından izleyebilirsiniz.</p>
+</main>
+
+<div id="site-footer"></div>
+<script type="module">
+import { mountChrome, initAccount } from './assets/lib.js?v=77';
+mountChrome('rezervasyon'); initAccount();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=76';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=77';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -241,16 +241,15 @@ export function mountChrome(active = '') {
       </div>
       <div class="navrow">
         <nav class="main" id="mainNav">
-          <div class="dd"><a href="index.html#etkinlikler" class="dd-top ${['etkinlik', 'ucretsiz', 'ucretli'].includes(active) ? 'active' : ''}" aria-haspopup="true">Etkinlikler <span class="caret">⌄</span></a>
-            <div class="dd-menu mega mega-l">
+          <div class="dd"><a href="index.html#etkinlikler" class="dd-top ${['etkinlik', 'ucretsiz', 'ucretli', 'sanatci'].includes(active) ? 'active' : ''}" aria-haspopup="true">Etkinlikler <span class="caret">⌄</span></a>
+            <div class="dd-menu mega mega-l"><div class="mega-cols">
               <div class="mcol"><a href="etkinlikler.html" class="mhead"><span data-group-menu="etkinlik">Kültür-Sanat Etkinlikleri</span><small data-group-note="etkinlik">Biletli</small></a><div id="ddEv"></div></div>
               <div class="mcol"><a href="ucretsiz.html" class="mhead"><span data-group-menu="kisa">Kısa Dönem Atölyeler</span><small data-group-note="kisa">Ücretsiz</small></a><div id="ddFree"></div></div>
               <div class="mcol"><a href="atolyeler.html" class="mhead"><span data-group-menu="uzun">Uzun Dönem Sanat Eğitimleri</span><small data-group-note="uzun">Aylık ücretli</small></a><div id="ddPaid"></div></div>
-              <span id="ddCustom" style="display:contents"></span>
+              <span id="ddCustom" style="display:contents"></span></div>
+              <a href="sanatci.html" class="mega-foot">Sahnede yer almak ister misiniz? <b>Sanatçı Başvurusu →</b></a>
             </div></div>
-          <div class="dd"><a href="studyo.html" class="dd-top ${['studyo', 'salon', 'sanatci'].includes(active) ? 'active' : ''}" aria-haspopup="true">Başvurular <span class="caret">⌄</span></a>
-            <div class="dd-menu"><a href="studyo.html">23 Nisan Müzik Stüdyosu<small class="dd-sub">Prova ve kayıt randevusu</small></a><a href="salon.html">Salon Tahsis Başvurusu<small class="dd-sub">Kurum ve kişiler için salon/sahne talebi</small></a><a href="sanatci.html">Sanatçı Başvurusu<small class="dd-sub">Belediye etkinliklerinde yer almak isteyen sanatçılar</small></a></div></div>
-          <div class="dd"><a href="tesisler.html" class="dd-top ${active === 'tesis' ? 'active' : ''}" aria-haspopup="true">Tesisler <span class="caret">⌄</span></a>
+          <div class="dd"><a href="tesisler.html" class="dd-top ${['tesis', 'rezervasyon', 'salon', 'studyo'].includes(active) ? 'active' : ''}" aria-haspopup="true">Tesisler <span class="caret">⌄</span></a>
             <div class="dd-menu" id="ddVen"><a href="tesisler.html">Tüm tesisler</a></div></div>
           <a href="haberler.html" ${active === 'haber' ? 'class="active"' : ''}>Haberler</a>
           <a href="hesabim.html" ${active === 'hesap' ? 'class="active"' : ''}>Kayıtlarım</a>
@@ -277,7 +276,7 @@ export function mountChrome(active = '') {
       </div>
     </div>
     <div class="f-links">
-      <a href="index.html#sss">Sıkça Sorulan Sorular</a><a href="#">Kullanım Koşulları</a><a href="#">Gizlilik Politikası</a><a href="#">Çerez Politikası</a><a href="kvkk.html">KVKK Aydınlatma Metni</a>
+      <a href="rezervasyon.html">Tesis Rezervasyonu</a><a href="sanatci.html">Sanatçı Başvurusu</a><a href="index.html#sss">Sıkça Sorulan Sorular</a><a href="#">Kullanım Koşulları</a><a href="#">Gizlilik Politikası</a><a href="#">Çerez Politikası</a><a href="kvkk.html">KVKK Aydınlatma Metni</a>
     </div>
     <p class="copy">Nilüfer Belediyesi. Copyright ©${new Date().getFullYear()} Tüm Hakları Saklıdır.</p>
   </div>
@@ -342,7 +341,8 @@ async function fillCategoryMenus() {
   const { data: ven } = await sb.from('venues').select('id,name,kind,sort').eq('is_active', true).order('sort').order('name');
   if ($('#ddVen') && ven?.length) {
     const of = (k) => ven.filter((v) => (v.kind || 'diger') === k);
-    $('#ddVen').innerHTML = VENUE_KINDS.filter((k) => of(k.key).length).map((k) => `<div class="dd-sub-wrap">
+    $('#ddVen').innerHTML = `<div class="dd-resv"><a href="rezervasyon.html" class="resv-head">Tesis Rezervasyonu</a>
+        <a href="salon.html">Salon rezervasyonu</a><a href="studyo.html">23 Nisan Müzik Stüdyosu</a></div>` + VENUE_KINDS.filter((k) => of(k.key).length).map((k) => `<div class="dd-sub-wrap">
         <a href="tesisler.html?tur=${k.key}" class="dd-sub-top">${esc(k.name)} <small class="muted">(${of(k.key).length})</small><span class="fly-caret" aria-hidden="true">‹</span></a>
         <div class="dd-fly">${of(k.key).map((v) => link(`tesis.html?id=${v.id}`, v.name)).join('')}</div></div>`).join('')
       + `<a href="tesisler.html" class="dd-all">Tüm tesisler →</a>`;

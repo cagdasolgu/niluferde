@@ -1,11 +1,12 @@
-import { openPlan } from './yillik-plan.js?v=76';
-import { openReports, reportBadge } from './etkinlik-rapor.js?v=76';
-import { openArtists, artistBadge } from './sanatci-admin.js?v=76';
-import { openTrack, trackBadge, resetTrackRooms } from './salon-takip.js?v=76';
-import { sb, $, esc, errMsg, toast, mountChrome, initAccount, STATUS, fmtDate, fmtDateTime, cssUrl, uploadImage, applySettings, GENDERS, EDUCATION, ageOn, requirementParts, loadGroups, GROUP_DEFAULTS, isPhoneAccount, validTc, maskTc, NEIGHBORHOODS, VENUE_KINDS, venueKindName } from './lib.js?v=76';
+import { openPlan } from './yillik-plan.js?v=77';
+import { openReports, reportBadge } from './etkinlik-rapor.js?v=77';
+import { openArtists, artistBadge } from './sanatci-admin.js?v=77';
+import { openTrack, trackBadge, resetTrackRooms } from './salon-takip.js?v=77';
+import { sb, $, esc, errMsg, toast, mountChrome, initAccount, STATUS, fmtDate, fmtDateTime, cssUrl, uploadImage, applySettings, GENDERS, EDUCATION, ageOn, requirementParts, loadGroups, GROUP_DEFAULTS, isPhoneAccount, validTc, maskTc, NEIGHBORHOODS, VENUE_KINDS, venueKindName } from './lib.js?v=77';
 
 mountChrome();
 
+let homeCards = [], editingCard = null;
 let workshops = [], regs = [], categories = [], departments = [], offices = [], banners = [], settings = {};
 let venues = [], venueImages = [], rooms = [], attendanceCount = new Map(), programs = [];
 let sessions = [], attendanceRows = [], rules = {}, strikes = [], absences = [];
@@ -47,7 +48,7 @@ function imgField(el) {
   };
 }
 $('#pEdu').innerHTML = Object.entries(EDUCATION).map(([k, v]) => `<label><input type="checkbox" value="${k}"> ${v}</label>`).join('');
-const pImg = imgField($('#pImgField')), cImg = imgField($('#cImgField')), bImg = imgField($('#bImgField'));
+const pImg = imgField($('#pImgField')), cImg = imgField($('#cImgField')), bImg = imgField($('#bImgField')), hcImg = imgField($('#hcImgField'));
 
 /* ---------- VERİ ---------- */
 async function loadAll() {
@@ -69,6 +70,7 @@ async function loadAll() {
     sb.from('absences').select('*').order('created_at', { ascending: false }),
     sb.from('programs').select('*').order('title'),
     sb.from('participants').select('*,profiles(member_confirmed_at,created_by_staff)').order('first_name').order('last_name'),
+    sb.from('home_cards').select('*').order('sort').order('id'),
   ]);
   const bad = res.find((r) => r.error);
   if (bad) return toast(errMsg(bad.error), 'err');
@@ -79,11 +81,11 @@ async function loadAll() {
   attendanceRows = res[10].data;
   attendanceRows.forEach((a) => attendanceCount.set(a.registration_id, (attendanceCount.get(a.registration_id) || 0) + 1));
   sessions = res[11].data; rules = res[12].data || {}; strikes = res[13].data; absences = res[14].data; programs = res[15].data;
-  participants = res[16].data || [];
+  participants = res[16].data || []; homeCards = res[17].data || [];
   document.querySelectorAll('.rule-abs').forEach((x) => (x.textContent = rules.absence_limit ?? 3));
   renderAbsences(); fillRules();
   renderVenues();
-  renderStats(); renderWs(); renderRegs(); renderCats(); renderDepts(); renderBanners(); renderSite(); fillSelects(); renderPeople();
+  renderStats(); renderWs(); renderRegs(); renderCats(); renderDepts(); renderBanners(); renderCards(); renderSite(); fillSelects(); renderPeople();
   if (unit) return;              // birim personeli: genel yönetim rozetleri yüklenmez
   loadExt().then(renderCats);   // dış kaynak listesi ve kategori sayıları
   loadStudioBookings();          // stüdyo: onay bekleyen sayısı
@@ -806,6 +808,57 @@ $('#banForm').addEventListener('submit', async (e) => {
     const { error } = editingBan ? await sb.from('banners').update(row).eq('id', editingBan.id) : await sb.from('banners').insert(row);
     if (error) throw error;
     toast(editingBan ? 'Banner güncellendi.' : 'Banner eklendi.'); banModal.classList.remove('open'); loadAll();
+  } catch (err) { fail(errMsg(err)); } finally { btn.disabled = false; btn.textContent = 'Kaydet'; }
+});
+
+/* ---------- ANA SAYFA KARTLARI ---------- */
+function renderCards() {
+  $('#cardBody').innerHTML = homeCards.length ? homeCards.map((c) => `<tr>
+    <td><span class="thumb" style="width:96px;height:54px;background-image:${cssUrl(c.image_url)}"></span></td>
+    <td><b>${esc(c.title)}</b>${c.subtitle ? `<br><span class="muted">${esc(c.subtitle)}</span>` : ''}</td>
+    <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc(c.href)}</td>
+    <td>${c.sort}</td>
+    <td><label class="switch"><input type="checkbox" data-hcact="${c.id}" ${c.is_active ? 'checked' : ''}> ${c.is_active ? 'Evet' : 'Hayır'}</label></td>
+    <td><button class="btn sm ghost" data-hcedit="${c.id}">Düzenle</button><button class="btn sm danger" data-hcdel="${c.id}">Sil</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Henüz kart yok; ana sayfada kart alanı gösterilmiyor.</td></tr>';
+}
+$('#cardBody').addEventListener('change', async (e) => {
+  const id = e.target.dataset.hcact; if (!id) return;
+  const { error } = await sb.from('home_cards').update({ is_active: e.target.checked, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) { toast(errMsg(error), 'err'); e.target.checked = !e.target.checked; return; }
+  toast('Kart güncellendi.'); loadAll();
+});
+$('#cardBody').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.hcedit) openCard(homeCards.find((x) => x.id === +b.dataset.hcedit));
+  if (b.dataset.hcdel) {
+    if (!confirmTwice(b, 'Sil')) return;
+    const { error } = await sb.from('home_cards').delete().eq('id', +b.dataset.hcdel);
+    if (error) return toast(errMsg(error), 'err'); toast('Kart silindi.'); loadAll();
+  }
+});
+const hcModal = $('#hcModal');
+function openCard(c = null) {
+  editingCard = c;
+  $('#hcTitle').textContent = c ? 'Kartı Düzenle' : 'Yeni Kart';
+  hcImg.set(c?.image_url); $('#hcName').value = c?.title || ''; $('#hcSub').value = c?.subtitle || ''; $('#hcHref').value = c?.href || '';
+  $('#hcSort').value = c?.sort ?? homeCards.length + 1; $('#hcActive').checked = c ? c.is_active : true;
+  $('#hcErr').classList.remove('show'); hcModal.classList.add('open');
+}
+$('#newCard').addEventListener('click', () => openCard());
+$('#hcForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fail = (m) => { const x = $('#hcErr'); x.textContent = m; x.classList.add('show'); };
+  const title = $('#hcName').value.trim(), href = $('#hcHref').value.trim();
+  if (title.length < 2) return fail('Kart başlığını girin.');
+  if (!/^(https:\/\/|[a-z0-9_-]+\.html)/i.test(href)) return fail('Bağlantı https:// ile başlamalı ya da site içi bir sayfa olmalı (ör. ucretsiz.html, tesisler.html?tur=muze).');
+  const btn = e.target.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Yükleniyor…';
+  try {
+    const row = { image_url: await hcImg.value('kartlar'), title, subtitle: $('#hcSub').value.trim() || null, href,
+      sort: +$('#hcSort').value || 0, is_active: $('#hcActive').checked, updated_at: new Date().toISOString() };
+    const { error } = editingCard ? await sb.from('home_cards').update(row).eq('id', editingCard.id) : await sb.from('home_cards').insert(row);
+    if (error) throw error;
+    toast(editingCard ? 'Kart güncellendi.' : 'Kart eklendi.'); hcModal.classList.remove('open'); loadAll();
   } catch (err) { fail(errMsg(err)); } finally { btn.disabled = false; btn.textContent = 'Kaydet'; }
 });
 
@@ -1823,10 +1876,10 @@ $('#srForm').addEventListener('submit', async (e) => {
 });
 
 /* ---------- MODALLAR VE SEKMELER ---------- */
-[wsModal, catModal, banModal, venueModal, progModal, srModal].forEach((m) => m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }));
-document.addEventListener('keydown', (e) => e.key === 'Escape' && [wsModal, catModal, banModal, venueModal, progModal, srModal].forEach((m) => m.classList.remove('open')));
+[wsModal, catModal, banModal, hcModal, venueModal, progModal, srModal].forEach((m) => m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }));
+document.addEventListener('keydown', (e) => e.key === 'Escape' && [wsModal, catModal, banModal, hcModal, venueModal, progModal, srModal].forEach((m) => m.classList.remove('open')));
 
-const TABS = ['ws', 'people', 'regs', 'absences', 'rules', 'cats', 'plan', 'report', 'studio', 'hall', 'track', 'artist', 'ext', 'depts', 'venues', 'staff', 'banners', 'site'];
+const TABS = ['ws', 'people', 'regs', 'absences', 'rules', 'cats', 'plan', 'report', 'studio', 'hall', 'track', 'artist', 'ext', 'depts', 'venues', 'staff', 'banners', 'cards', 'site'];
 function switchTab(t) {
   document.querySelectorAll('#adminTabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   const tb = $(`#adminTabs [data-t="${t}"]`).cloneNode(true); tb.querySelectorAll('.tab-badge').forEach((x) => x.remove());

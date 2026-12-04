@@ -1,5 +1,5 @@
 // 23 Nisan Müzik Stüdyosu — boş saat takvimi ve randevu talebi
-import { sb, esc, $, errMsg, toast, mountChrome, initAccount } from './lib.js?v=76';
+import { sb, esc, $, errMsg, toast, mountChrome, initAccount } from './lib.js?v=77';
 
 mountChrome('studyo');
 const TZ = 'Europe/Istanbul';
@@ -37,7 +37,7 @@ async function load() {
   st = s.data; services = sv.data || []; hours = h.data || []; closures = c.data || []; acc = a;
   $('#stTitle').textContent = st.title;
   $('#stInfo').textContent = st.info || '';
-  document.title = `${st.title} Randevu | Nilüfer'de`;
+  document.title = `${st.title} Rezervasyonu | Nilüfer'de`;
   $('#stClosed').style.display = st.is_open ? 'none' : '';
   svc = services[0] || null;
   month = today().slice(0, 7);
