@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=71';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=72';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -220,7 +220,7 @@ export function mountChrome(active = '') {
   if (h) h.outerHTML = `
 <header>
   <div class="header-in">
-    <a href="index.html" class="logos">${logoImg(cachedLogos().head)}</a>
+    <a href="index.html" class="logos" aria-label="Nilüfer'de ana sayfa">${logoImg(cachedLogos().head)}<span class="sep" aria-hidden="true"></span><span class="brand"><span>Nilüfer<b>'de</b></span><small>Etkinlik · atölye · kurs</small></span></a>
     <div class="header-right">
       <div class="topbar">
         <a href="index.html#sss" class="hide-m">${I.search}Nasıl yardımcı olabiliriz?</a>
@@ -230,6 +230,8 @@ export function mountChrome(active = '') {
       </div>
       <div class="navrow">
         <nav class="main" id="mainNav">
+          <div class="dd" id="ddDeptWrap"><a href="ucretsiz.html" class="dd-top ${active === 'birim' ? 'active' : ''}" aria-haspopup="true">Birimler <span class="caret">⌄</span></a>
+            <div class="dd-menu" id="ddDept"></div></div>
           <div class="dd"><a href="etkinlikler.html" class="dd-top ${active === 'etkinlik' ? 'active' : ''}" aria-haspopup="true"><span data-group-menu="etkinlik">Etkinlikler</span> <span class="caret">⌄</span></a>
             <div class="dd-menu" id="ddEv"><a href="etkinlikler.html">Tümü</a></div></div>
           <div class="dd"><a href="ucretsiz.html" class="dd-top ${['ucretsiz', 'ucretli'].includes(active) ? 'active' : ''}" aria-haspopup="true"><span data-group-menu="egitim">Atölye ve Eğitimler</span> <span class="caret">⌄</span></a>
@@ -307,7 +309,7 @@ export async function applyGroupNames() {
     document.querySelectorAll(`[${attr}]`).forEach((el) => { const x = g[el.getAttribute(attr)]; if (x) el.textContent = x[field]; });
   }
   const t = document.querySelector('[data-group-title]');
-  if (t && g[t.dataset.groupTitle]) document.title = `${g[t.dataset.groupTitle].name} | Nilüfer Belediyesi Kültür ve Sanat`;
+  if (t && g[t.dataset.groupTitle]) document.title = `${g[t.dataset.groupTitle].name} | Nilüfer'de`;
   return g;
 }
 
@@ -328,6 +330,12 @@ async function fillCategoryMenus() {
     return `<div class="mcol"><a href="ucretsiz.html?g=${encodeURIComponent(x.key)}" class="mhead"><span>${esc(x.menu)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ''}</a>
       <div>${cs.map((c) => link(`ucretsiz.html?g=${encodeURIComponent(x.key)}&k=${c.id}`, c.name)).join('')}</div></div>`;
   }).join('');
+  // Birimler (müdürlükler): renkli noktayla; yalnız açık olanlar
+  const { data: deps } = await sb.from('departments').select('id,name,menu_name,color,is_active,sort').eq('is_active', true).order('sort').order('name');
+  if ($('#ddDept')) {
+    if (deps?.length) $('#ddDept').innerHTML = deps.map((d) => `<a href="ucretsiz.html?d=${d.id}"><i class="udot" style="background:${esc(d.color || '#0092a8')}"></i>${esc(d.menu_name || d.name)}</a>`).join('');
+    else $('#ddDeptWrap')?.remove();
+  }
   const { data: ven } = await sb.from('venues').select('id,name,sort').eq('is_active', true).order('sort').order('name');
   if ($('#ddVen') && ven?.length) $('#ddVen').innerHTML = ven.map((v) => link(`tesis.html?id=${v.id}`, v.name)).join('');
 }

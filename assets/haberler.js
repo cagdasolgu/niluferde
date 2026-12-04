@@ -1,6 +1,6 @@
 // Haberler: nilufer.bel.tr "Kültür ve Sanat Kenti" haberleri (Edge Function nilufer-haber-sync ile her gün aktarılır)
 // haberler.html → liste (arama, sayfalama); haber.html?s=<kısa ad> → haber ayrıntısı
-import { sb, $, esc, errMsg, mountChrome, initAccount, cssUrl } from './lib.js?v=71';
+import { sb, $, esc, errMsg, mountChrome, initAccount, cssUrl } from './lib.js?v=72';
 
 mountChrome('haber');
 initAccount();
@@ -36,7 +36,7 @@ if (PAGE === 'detail') {
   const { data: n, error } = await sb.from('news').select('*').eq('slug', slug).maybeSingle();
   if (error || !n) box.innerHTML = `<div class="empty" style="margin-top:20px">${error ? esc(errMsg(error)) : 'Haber bulunamadı.'}</div>`;
   else {
-    document.title = `${n.title} | Nilüfer Belediyesi Kültür ve Sanat`;
+    document.title = `${n.title} | Nilüfer'de`;
     // metin aktarımda temizlenmiş sade HTML; yine de yalnız izinli etiketler bırakılır
     const tpl = document.createElement('template'); tpl.innerHTML = n.body_html || '';
     tpl.content.querySelectorAll('*').forEach((el) => {
