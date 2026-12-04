@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nilüfer Belediyesi | Etkinlikler ve Kayıt</title>
+<meta name="description" content="Nilüfer Belediyesi atölye ve eğitimlerine çevrimiçi kayıt; Nilüfer Sanat Atölyeleri kursları tek yerde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=71">
+</head>
+<body data-page="home">
+<div id="site-header"></div>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-box" id="hero">
+      <div class="slide on"></div>
+    </div>
+    <div class="dots" id="heroDots"></div>
+  </section>
+
+  <section class="block" id="etkinlikler">
+    <div class="shead">
+      <div><h2>Etkinlik Takvimi</h2><p>Önümüzdeki 30 gün — bir gün seçin</p></div>
+      <div class="shead-acts">
+        <div class="cal-sub-wrap">
+          <button type="button" class="cal-sub-toggle" id="calSubBtn" aria-expanded="false" aria-controls="calSub"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>Takviminize ekleyin<span class="caret">▾</span></button>
+          <div class="cal-sub" id="calSub" role="dialog" aria-label="Etkinlikleri takviminize ekleyin" hidden>
+            <p class="cal-sub-lead">Bir kez ekleyin; yeni etkinlikler ve saat değişiklikleri takviminize kendiliğinden gelsin.</p>
+            <div class="seg cal-sub-seg" id="calSubTur" role="radiogroup" aria-label="Hangi etkinlikler">
+          <button type="button" class="on" data-tur="" role="radio" aria-checked="true">Hepsi</button>
+          <button type="button" data-tur="etkinlik" role="radio" aria-checked="false">Kültür-sanat</button>
+          <button type="button" data-tur="atolye" role="radio" aria-checked="false">Ücretsiz atölyeler</button>
+        </div>
+            <div class="cal-sub-btns">
+        <a class="cal-btn" id="calGoogle" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z"/></svg>Google Takvim</a>
+        <a class="cal-btn" id="calApple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.7 2.1-3.7a4.6 4.6 0 0 0-3.6-2c-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.9a4.8 4.8 0 0 0-4 2.5c-1.8 3-.5 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.5s1.7-.8 3.1-.8 1.9.8 3.2.8 2.1-1.2 2.9-2.4c.9-1.3 1.3-2.6 1.3-2.7 0 0-2.4-.9-2.3-4zM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>Apple Takvim<small>iPhone · Mac</small></a>
+        <a class="cal-btn" id="calOutlook" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="13" height="16" rx="2" fill="#0F6CBD"/><path fill="#fff" d="M8.5 8.2c-2 0-3.3 1.6-3.3 3.8s1.3 3.8 3.3 3.8 3.3-1.6 3.3-3.8-1.3-3.8-3.3-3.8zm0 6c-1 0-1.6-.9-1.6-2.2s.6-2.2 1.6-2.2 1.6.9 1.6 2.2-.6 2.2-1.6 2.2z"/><path fill="#28A8EA" d="M15 7h6a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-6z"/></svg>Outlook</a>
+        <button class="cal-btn ghost" type="button" id="calCopy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Bağlantıyı kopyala</button>
+      </div>
+            <p class="cal-sub-note">Android'de “Google Takvim”e dokunup açılan sayfada “Ekle”yi seçin. Yeni etkinliklerin gelmesi birkaç saat sürebilir.</p>
+          </div>
+        </div>
+        <a class="linkbtn" href="etkinlikler.html">Tüm etkinlikler →</a>
+      </div>
+    </div>
+    <div id="dayBar"></div>
+    <div hidden aria-hidden="true">
+      <div id="catChips"></div><input id="fQ" type="hidden">
+      <select id="fVenue"><option value="">Tüm tesisler</option></select><select id="fDept"><option value="">Tüm müdürlükler</option></select>
+      <select id="fOffice"><option value="">Tüm bürolar</option></select><select id="fCat"><option value="">Tüm kategoriler</option></select><button id="fClear" type="button"></button>
+    </div>
+    <div id="catSections"><div class="empty">Etkinlikler yükleniyor…</div></div>
+  </section>
+
+  <section class="block" id="haberler" style="display:none">
+    <div class="shead">
+      <div><h2>Haberler</h2><p>Kültür ve sanat haberleri</p></div>
+      <div class="shead-acts"><a class="linkbtn" href="haberler.html">Tüm haberler →</a>
+        <div class="ctrl">
+          <button class="nav-btn" id="nPrev" aria-label="Önceki haberler"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="nav-btn" id="nNext" aria-label="Sonraki haberler"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div></div>
+    </div>
+    <div class="news-track" id="newsTrack"></div>
+  </section>
+
+  <section class="block" id="tesisler" style="display:none">
+    <div class="shead">
+      <div><h2>Tesisler</h2><p>Etkinliklerimizin yapıldığı merkezlerimiz</p></div>
+      <div class="ctrl">
+        <button class="nav-btn" id="fPrev" aria-label="Önceki"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="nav-btn" id="fNext" aria-label="Sonraki"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </div>
+    <div class="facility-track" id="facilityTrack"></div>
+  </section>
+
+  <section class="block help" id="sss">
+    <div class="help-grid">
+      <div class="help-steps" id="nasil">
+        <div class="shead"><div><h2>Nasıl kayıt olurum?</h2><p>Ücretsiz kurslara 4 adımda</p></div></div>
+        <ol class="hsteps">
+          <li><b>Üye olun</b><span>18 yaş ve üzeri kişiler ücretsiz hesap açar; çocuklar ebeveynin hesabına eklenir.</span></li>
+          <li><b>Etkinliği seçin</b><span>Kategoriye, tesise veya tarihe göre göz atın.</span></li>
+          <li><b>“Kayıt Ol”a tıklayın</b><span>Kontenjan doluysa otomatik olarak yedek listeye alınırsınız.</span></li>
+          <li><b>Takip edin</b><span>“Kayıtlarım” sayfasından durumunuzu görün, gerekirse iptal edin.</span></li>
+        </ol>
+      </div>
+      <div class="faq" id="faq">
+        <div class="shead"><div><h2>Sıkça sorulan sorular</h2><p>Kayıt süreciyle ilgili merak edilenler</p></div></div>
+        <div class="faq-list">
+      <details><summary>Kısa dönem ücretsiz kurslar ile uzun dönem ücretli eğitimler arasındaki fark nedir?</summary><p><b data-group-name="kisa">Ücretsiz Atölye ve Kurslar</b> kısa dönemlidir, ücret alınmaz ve kaydı bu sitede yapılır; bazılarında kişisel malzeme getirmeniz istenebilir. <b data-group-name="uzun">Ücretli Atölye ve Kurslar</b> (enstrüman, dans, güzel sanatlar, drama ve korolar) uzun dönemli ve aylık ücretlidir; ücret ve gruplar atölye sayfasında yazar.</p></details>
+      <details><summary>Uzun dönem ücretli eğitimlere nasıl kaydolurum?</summary><p>Uzun dönem ücretli eğitimler nilufersanatatolye.com üzerinden yürütülür. Atölyenin “Gruplar ve saatler” penceresinde uygun grubu bulun, ardından “Kayıt için Nilüfer Sanat'a git” bağlantısıyla kaynak siteye geçin; üyelik, kayıt ve ödeme orada yapılır. Bu sitedeki hesabınız o sitede geçerli değildir. Bilgiler günde iki kez güncellenir.</p></details>
+      <details><summary>Sinema, tiyatro ve konser biletlerini nereden alırım?</summary><p>Kültür-sanat etkinliklerimizin biletleri <b>bilet.nilufer.bel.tr</b> üzerinden satılır. Etkinlik kartındaki “Bilet Al” bağlantısı sizi o etkinliğin bilet sayfasına götürür; bilet sitesinin üyeliği bu sitedeki hesabınızdan ayrıdır. Program günde üç kez güncellenir.</p></details>
+      <details><summary>Korolara nasıl katılırım?</summary><p>Korolarımızın başvuru ve kabul süreci kurslardan farklıdır. <a href="atolyeler.html?b=koro" style="color:var(--primary);font-weight:600"><span data-group-name="uzun">Ücretli Atölye ve Kurslar</span> → Korolar</a> bölümünde her koronun yaş grubu, prova günleri ve başvuru bağlantısı yer alır; başvuru koşulları koronun kendi sayfasında açıklanır.</p></details>
+      <details><summary>Çocuğumu nasıl kaydederim?</summary><p>Üyelik yalnızca 18 yaş ve üzeri içindir. Hesabım → <b>Çocuklarım</b> bölümünden çocuğunuzu ekleyin; ardından etkinlikte “Kayıt Ol”a basıp katılımcı olarak çocuğunuzu seçin.</p></details>
+      <details><summary>Neden bazı etkinliklere kayıt olamıyorum?</summary><p>Etkinliklerin yaş, cinsiyet veya eğitim durumu şartları olabilir. Şartlar etkinlik kartında yazar; yaş, etkinliğin başlangıç tarihine göre hesaplanır. Kayıt ekranında, şartları karşılamayan katılımcının neden seçilemediği gösterilir.</p></details>
+      <details><summary>Neden üye olmam gerekiyor?</summary><p>Üyelik sayesinde bilgilerinizi her seferinde yeniden girmezsiniz, kayıtlarınızı tek yerden görür ve iptal edebilirsiniz.</p></details>
+      <details><summary>Kayıt olup gelmezsem ne olur?</summary><p><b>Birden fazla seanslı kurslarda</b> belirli sayıda (şu an <span class="rule-abs">3</span>) seansa gelmeyen katılımcının kaydı iptal edilir ve yeri yedek listedeki ilk kişiye verilir. <b>Tek seanslık etkinliklerde</b> habersiz gelmeyen katılımcı 1 uyarı puanı alır; puanı biriken katılımcı bir süre yeni kayıt yapamaz. Gelemeyecekseniz lütfen en geç <span class="rule-free">24</span> saat önce iptal edin. Yoklaması alınmayan seanslar devamsızlık sayılmaz; mazeretinizi belediyeye bildirebilirsiniz.</p></details>
+      <details><summary>Kontenjan dolarsa ne olur?</summary><p>Yedek listeye alınırsınız. Asıl listeden biri kaydını iptal ettiğinde sıradaki yedek otomatik olarak asıl listeye geçer ve durumu “Kayıtlarım” sayfasında görünür.</p></details>
+      <details><summary>Kaydımı nasıl iptal ederim?</summary><p>Sağ üstteki hesap menüsünden “Kayıtlarım” sayfasına girip ilgili kaydın yanındaki “İptal Et” butonuna tıklayın. Yerinizi başka bir vatandaşa açmak için katılamayacaksanız lütfen iptal edin.</p></details>
+        </div>
+        <button type="button" class="linkbtn faq-more" id="faqMore" aria-expanded="false">Tüm soruları göster (10) ↓</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<!-- Kayıt onay modalı -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div id="formView">
+      <div class="modal-head">
+        <div><h3 id="mTitle">Etkinliğe Kayıt</h3><p class="sub" id="mSub"></p></div>
+        <button class="x" data-close aria-label="Kapat">×</button>
+      </div>
+      <label style="margin-top:16px">Kimi kaydetmek istiyorsunuz?</label>
+      <div id="mPeople" class="people"></div>
+      <div class="info warn" id="mWait" style="display:none">Bu etkinliğin kontenjanı dolu. Onaylarsanız <b>yedek listeye</b> alınırsınız.</div>
+      <p class="muted" id="mContact" style="margin-top:10px"></p>
+      <label style="margin-top:16px">Seans tarihleri</label>
+      <div id="mSessions" class="sess-list"></div>
+      <label class="check consent" id="mConsentWrap"><input type="checkbox" id="mConsent"> <span id="mConsentText"></span></label>
+      <label for="note">Not (isteğe bağlı)</label>
+      <textarea id="note" rows="2" maxlength="500" placeholder="Varsa belirtmek istedikleriniz (ör. erişilebilirlik ihtiyacı)"></textarea>
+      <p class="err" id="mErr"></p>
+      <div class="actions">
+        <button type="button" class="btn ghost lg" data-close>Vazgeç</button>
+        <button type="button" class="btn lg" id="confirmBtn">Kaydı Tamamla</button>
+      </div>
+    </div>
+    <div id="successView" class="success" style="display:none">
+      <div class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h3 id="okTitle">Kaydınız alındı!</h3>
+      <p class="sub" id="okText" style="margin:8px 0 20px"></p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <a class="btn ghost lg" href="hesabim.html">Kayıtlarım</a>
+        <button class="btn lg" data-close>Tamam</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="assets/app.js?v=71"></script>
+</body>
+</html>
