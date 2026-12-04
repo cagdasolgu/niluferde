@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=74';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=75';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -243,10 +243,9 @@ export function mountChrome(active = '') {
         <nav class="main" id="mainNav">
           <div class="dd" id="ddDeptWrap"><a href="ucretsiz.html" class="dd-top ${active === 'birim' ? 'active' : ''}" aria-haspopup="true">Birimler <span class="caret">⌄</span></a>
             <div class="dd-menu" id="ddDept"></div></div>
-          <div class="dd"><a href="etkinlikler.html" class="dd-top ${active === 'etkinlik' ? 'active' : ''}" aria-haspopup="true"><span data-group-menu="etkinlik">Etkinlikler</span> <span class="caret">⌄</span></a>
-            <div class="dd-menu" id="ddEv"><a href="etkinlikler.html">Tümü</a></div></div>
-          <div class="dd"><a href="ucretsiz.html" class="dd-top ${['ucretsiz', 'ucretli'].includes(active) ? 'active' : ''}" aria-haspopup="true"><span data-group-menu="egitim">Atölye ve Eğitimler</span> <span class="caret">⌄</span></a>
-            <div class="dd-menu mega">
+          <div class="dd"><a href="index.html#etkinlikler" class="dd-top ${['etkinlik', 'ucretsiz', 'ucretli'].includes(active) ? 'active' : ''}" aria-haspopup="true">Etkinlikler <span class="caret">⌄</span></a>
+            <div class="dd-menu mega mega-l">
+              <div class="mcol"><a href="etkinlikler.html" class="mhead"><span data-group-menu="etkinlik">Kültür-Sanat Etkinlikleri</span><small data-group-note="etkinlik">Biletli</small></a><div id="ddEv"></div></div>
               <div class="mcol"><a href="ucretsiz.html" class="mhead"><span data-group-menu="kisa">Kısa Dönem Atölyeler</span><small data-group-note="kisa">Ücretsiz</small></a><div id="ddFree"></div></div>
               <div class="mcol"><a href="atolyeler.html" class="mhead"><span data-group-menu="uzun">Uzun Dönem Sanat Eğitimleri</span><small data-group-note="uzun">Aylık ücretli</small></a><div id="ddPaid"></div></div>
               <span id="ddCustom" style="display:contents"></span>
@@ -331,7 +330,7 @@ async function fillCategoryMenus() {
   const link = (href, name) => `<a href="${href}">${esc(name)}</a>`;
   const free = data.filter((c) => (c.kind || 'kisa') === 'kisa'), paid = data.filter((c) => c.kind === 'uzun' || c.kind === 'koro');
   const ev = data.filter((c) => c.kind === 'etkinlik');
-  if ($('#ddEv')) $('#ddEv').innerHTML = link('etkinlikler.html', 'Tümü') + ev.map((c) => link(`etkinlikler.html?c=${c.id}`, c.name)).join('');
+  if ($('#ddEv')) $('#ddEv').innerHTML = ev.map((c) => link(`etkinlikler.html?c=${c.id}`, c.name)).join('');
   if ($('#ddFree')) $('#ddFree').innerHTML = free.map((c) => link(`ucretsiz.html?k=${c.id}`, c.name)).join('');
   if ($('#ddPaid')) $('#ddPaid').innerHTML = paid.map((c) => link(`atolyeler.html?b=${c.id}`, c.name)).join('');
   // Personelin eklediği üst kategoriler: "Atölye ve Eğitimler" altında ayrı sütun
@@ -348,10 +347,13 @@ async function fillCategoryMenus() {
     else $('#ddDeptWrap')?.remove();
   }
   // Tesisler: tek tek değil türlere göre (sayısıyla); boş türler gösterilmez
-  const { data: ven } = await sb.from('venues').select('id,kind').eq('is_active', true);
+  // Türün üzerine gelince yanda ikinci liste: o türdeki tesislerin adları
+  const { data: ven } = await sb.from('venues').select('id,name,kind,sort').eq('is_active', true).order('sort').order('name');
   if ($('#ddVen') && ven?.length) {
-    const n = (k) => ven.filter((v) => (v.kind || 'diger') === k).length;
-    $('#ddVen').innerHTML = VENUE_KINDS.filter((k) => n(k.key)).map((k) => `<a href="tesisler.html?tur=${k.key}">${esc(k.name)} <small class="muted">(${n(k.key)})</small></a>`).join('')
+    const of = (k) => ven.filter((v) => (v.kind || 'diger') === k);
+    $('#ddVen').innerHTML = VENUE_KINDS.filter((k) => of(k.key).length).map((k) => `<div class="dd-sub-wrap">
+        <a href="tesisler.html?tur=${k.key}" class="dd-sub-top">${esc(k.name)} <small class="muted">(${of(k.key).length})</small><span class="fly-caret" aria-hidden="true">‹</span></a>
+        <div class="dd-fly">${of(k.key).map((v) => link(`tesis.html?id=${v.id}`, v.name)).join('')}</div></div>`).join('')
       + `<a href="tesisler.html" class="dd-all">Tüm tesisler →</a>`;
   }
 }

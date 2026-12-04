@@ -1613,3 +1613,25 @@ img.logo-wait{visibility:hidden;min-width:150px}
 .vkind h2 .muted{font-size:13px;font-weight:500}
 .dd-menu .dd-all{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;font-weight:600;color:var(--primary)}
 .dd-menu a small{font-weight:400}
+
+/* ---------- Etkinlikler: tek başlıkta biletli + kısa + uzun dönem (sola hizalı geniş menü) ---------- */
+.dd-menu.mega.mega-l{left:auto;right:-12px}
+.dd:hover .dd-menu.mega.mega-l,.dd:focus-within .dd-menu.mega.mega-l{grid-auto-columns:minmax(200px,1fr)}
+.dd-menu.mega .mcol div a{white-space:normal}
+
+/* ---------- Tesisler: türün yanında ikinci açılır liste (sola doğru açılır) ---------- */
+#ddVen{overflow:visible}
+.dd-sub-wrap{position:relative}
+.dd-menu .dd-sub-wrap>a.dd-sub-top{display:flex !important;align-items:center;gap:6px;font-weight:500 !important;color:var(--text) !important}
+.dd-sub-top small{margin-right:auto}
+.dd-sub-top .fly-caret{color:var(--muted);font-size:16px;line-height:1}
+.dd-fly{display:none;position:absolute;top:-7px;right:100%;margin-right:4px;min-width:240px;max-width:320px;max-height:70vh;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.1);padding:6px;z-index:61}
+.dd-fly::after{content:"";position:absolute;top:0;bottom:0;right:-8px;width:8px}
+.dd-sub-wrap:hover>.dd-fly,.dd-sub-wrap:focus-within>.dd-fly{display:block}
+.dd-sub-wrap:hover>a.dd-sub-top{background:var(--soft);color:var(--primary) !important}
+.dd-fly a{white-space:normal !important;font-weight:500 !important;color:var(--text) !important}
+.dd-fly a:first-child{font-weight:500 !important;color:var(--text) !important}
+@media (max-width:960px){
+  nav.main.open .dd-fly,nav.main.open .dd-sub-wrap:hover>.dd-fly{display:none !important}
+  nav.main.open .fly-caret{display:none}
+}
