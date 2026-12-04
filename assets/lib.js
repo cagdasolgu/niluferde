@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=75';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=76';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -241,8 +241,6 @@ export function mountChrome(active = '') {
       </div>
       <div class="navrow">
         <nav class="main" id="mainNav">
-          <div class="dd" id="ddDeptWrap"><a href="ucretsiz.html" class="dd-top ${active === 'birim' ? 'active' : ''}" aria-haspopup="true">Birimler <span class="caret">⌄</span></a>
-            <div class="dd-menu" id="ddDept"></div></div>
           <div class="dd"><a href="index.html#etkinlikler" class="dd-top ${['etkinlik', 'ucretsiz', 'ucretli'].includes(active) ? 'active' : ''}" aria-haspopup="true">Etkinlikler <span class="caret">⌄</span></a>
             <div class="dd-menu mega mega-l">
               <div class="mcol"><a href="etkinlikler.html" class="mhead"><span data-group-menu="etkinlik">Kültür-Sanat Etkinlikleri</span><small data-group-note="etkinlik">Biletli</small></a><div id="ddEv"></div></div>
@@ -340,13 +338,6 @@ async function fillCategoryMenus() {
     return `<div class="mcol"><a href="ucretsiz.html?g=${encodeURIComponent(x.key)}" class="mhead"><span>${esc(x.menu)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ''}</a>
       <div>${cs.map((c) => link(`ucretsiz.html?g=${encodeURIComponent(x.key)}&k=${c.id}`, c.name)).join('')}</div></div>`;
   }).join('');
-  // Birimler (müdürlükler): renkli noktayla; yalnız açık olanlar
-  const { data: deps } = await sb.from('departments').select('id,name,menu_name,color,is_active,sort').eq('is_active', true).order('sort').order('name');
-  if ($('#ddDept')) {
-    if (deps?.length) $('#ddDept').innerHTML = deps.map((d) => `<a href="ucretsiz.html?d=${d.id}"><i class="udot" style="background:${esc(d.color || '#0092a8')}"></i>${esc(d.menu_name || d.name)}</a>`).join('');
-    else $('#ddDeptWrap')?.remove();
-  }
-  // Tesisler: tek tek değil türlere göre (sayısıyla); boş türler gösterilmez
   // Türün üzerine gelince yanda ikinci liste: o türdeki tesislerin adları
   const { data: ven } = await sb.from('venues').select('id,name,kind,sort').eq('is_active', true).order('sort').order('name');
   if ($('#ddVen') && ven?.length) {
