@@ -1,8 +1,8 @@
-import { openPlan } from './yillik-plan.js?v=75';
-import { openReports, reportBadge } from './etkinlik-rapor.js?v=75';
-import { openArtists, artistBadge } from './sanatci-admin.js?v=75';
-import { openTrack, trackBadge, resetTrackRooms } from './salon-takip.js?v=75';
-import { sb, $, esc, errMsg, toast, mountChrome, initAccount, STATUS, fmtDate, fmtDateTime, cssUrl, uploadImage, applySettings, GENDERS, EDUCATION, ageOn, requirementParts, loadGroups, GROUP_DEFAULTS, isPhoneAccount, validTc, maskTc, NEIGHBORHOODS, VENUE_KINDS, venueKindName } from './lib.js?v=75';
+import { openPlan } from './yillik-plan.js?v=76';
+import { openReports, reportBadge } from './etkinlik-rapor.js?v=76';
+import { openArtists, artistBadge } from './sanatci-admin.js?v=76';
+import { openTrack, trackBadge, resetTrackRooms } from './salon-takip.js?v=76';
+import { sb, $, esc, errMsg, toast, mountChrome, initAccount, STATUS, fmtDate, fmtDateTime, cssUrl, uploadImage, applySettings, GENDERS, EDUCATION, ageOn, requirementParts, loadGroups, GROUP_DEFAULTS, isPhoneAccount, validTc, maskTc, NEIGHBORHOODS, VENUE_KINDS, venueKindName } from './lib.js?v=76';
 
 mountChrome();
 
@@ -681,7 +681,7 @@ function renderDepts() {
         <label>Menüdeki adı<input data-u="menu_name" value="${esc(d.menu_name || '')}" maxlength="40" placeholder="ör. Kadın ve Çocuk"></label>
         <label>Renk<input data-u="color" type="color" value="${esc(d.color || '#0092a8')}"></label>
         <label class="wide">Kısa açıklama<input data-u="descr" value="${esc(d.descr || '')}" maxlength="300" placeholder="Birim sayfasında başlığın altında görünür"></label>
-        <label class="check"><input data-u="is_active" type="checkbox" ${d.is_active === false ? '' : 'checked'}> Sitede “Birimler” menüsünde göster</label>
+        <label class="check"><input data-u="is_active" type="checkbox" ${d.is_active === false ? '' : 'checked'}> Sitede göster</label>
         <button class="btn sm" type="submit">Birim bilgilerini kaydet</button>
       </form>
       <table class="office-table"><thead><tr><th>Büro</th><th>Büro sorumlusu</th><th style="width:70px">Sıra</th><th></th></tr></thead><tbody>
