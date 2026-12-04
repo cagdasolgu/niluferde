@@ -1,4 +1,4 @@
-import { sb, $, esc, errMsg, mountChrome, initAccount, cssUrl, fmtDate, requirementParts } from './lib.js?v=71';
+import { sb, $, esc, errMsg, mountChrome, initAccount, cssUrl, fmtDate, requirementParts } from './lib.js?v=72';
 
 mountChrome('tesis');
 initAccount();
@@ -18,7 +18,7 @@ if (v.error || !v.data) {
 } else {
   const t = v.data, images = imgs.data || [], rooms = rms.data || [];
   const events = (evs.data || []).filter((e) => e.venue_id === id);
-  document.title = `${t.name} | Nilüfer Belediyesi Etkinlikler`;
+  document.title = `${t.name} | Nilüfer'de`;
   box.innerHTML = `
     <h1 class="page-title" style="margin-top:14px">${esc(t.name)}</h1>
     ${t.address ? `<p class="page-sub">${esc(t.address)}</p>` : ''}

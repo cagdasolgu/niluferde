@@ -1,11 +1,14 @@
-import { sb, esc, $, errMsg, toast, mountChrome, initAccount, STATUS, cssUrl, safeHref, eligibility, requirementParts, isChildEvent, profileComplete, ageOn, loadGroups, eventCard, isUpcoming, dayKey as dKey, fmtDay as fDay, calButton } from './lib.js?v=71';
-import { SUPABASE_URL } from './config.js?v=71';
+import { sb, esc, $, errMsg, toast, mountChrome, initAccount, STATUS, cssUrl, safeHref, eligibility, requirementParts, isChildEvent, profileComplete, ageOn, loadGroups, eventCard, isUpcoming, dayKey as dKey, fmtDay as fDay, calButton } from './lib.js?v=72';
+import { SUPABASE_URL } from './config.js?v=72';
 
 const PAGE = document.body.dataset.page === 'free' ? 'free' : 'home';   // home: yakında olanlar · free: tüm ücretsiz kurslar
-mountChrome(PAGE === 'free' ? 'ucretsiz' : 'etkinlik');
 // Ücretsiz/kayıtlı programlar sayfası: ?g=<üst kategori> ile personelin eklediği üst kategoriler de bu sayfada listelenir
 const GROUP = PAGE === 'free' ? (new URLSearchParams(location.search).get('g') || 'kisa').replace(/[^a-z0-9_]/g, '') : 'kisa';
+// Birim sayfası: ucretsiz.html?d=<müdürlük no> → yalnız o birimin etkinlikleri, başlıkta birimin adı ve açıklaması
+const UNIT = PAGE === 'free' ? +(new URLSearchParams(location.search).get('d') || 0) || null : null;
+if (UNIT) ['#grpName', '#grpDesc'].forEach((s) => { const el = $(s); if (el) ['data-group-name', 'data-group-desc', 'data-group-title'].forEach((a) => el.removeAttribute(a)); });
 if (PAGE === 'free' && GROUP !== 'kisa') ['#grpName', '#grpDesc'].forEach((s) => { const el = $(s); if (el) for (const a of ['data-group-name', 'data-group-desc', 'data-group-title']) if (el.hasAttribute(a)) el.setAttribute(a, GROUP); });
+mountChrome(UNIT ? 'birim' : PAGE === 'free' ? 'ucretsiz' : 'etkinlik');
 
 const PIN = '<svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
 const CAL = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
@@ -28,6 +31,7 @@ const shade = (hex) => {           // kategori rengine göre degrade
   return `linear-gradient(135deg,${hex},rgb(${d(n >> 16)},${d((n >> 8) & 255)},${d(n & 255)}))`;
 };
 const catOf = (id) => categories.find((c) => c.id === id);
+const deptOf = (id) => departments.find((d) => d.id === id);
 const nameKey = (s) => (s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9çğıöşü ]/g, ' ').split(/\s+/).filter((t) => t.length > 1).sort().join(' ');
 const venueIdsOf = (x) => x.venue_names.map((n) => venues.find((v) => nameKey(v.name) === nameKey(n))?.id).filter(Boolean);
@@ -239,10 +243,11 @@ function card(w) {
   const sessLine = w.session_count
     ? `${w.session_count > 1 ? `<b>${w.session_count} seanslı kurs</b>` : '<b>Tek seans</b>'}${w.next_session ? ` · ${w.session_count > 1 && w.first_session !== w.next_session ? 'sonraki: ' : ''}${fmtWhen(w.next_session)}` : ''}`
     : 'Seans tarihleri henüz açıklanmadı';
-  return `<article class="wcard">
+  const u = deptOf(w.department_id);
+  return `<article class="wcard unit" style="--uc:${esc(u?.color || '#0092a8')}">
     <div class="wimg" style="${bg};background-size:cover;background-position:center">${!w.image_url && !c.image_url ? STAR : ''}
       <span class="badge ${full ? 'full' : ''}">${full ? 'Kontenjan doldu' : 'Ücretsiz'}</span>${isChildEvent(w) ? '<span class="badge kid">Çocuk etkinliği</span>' : ''}</div>
-    <div class="dept">${esc(multiDept ? w.department_name : (catOf(w.category_id)?.name || w.department_name))}${w.office_name ? ' · ' + esc(w.office_name) : ''}</div>
+    <div class="dept">${esc(multiDept ? (u?.menu_name || w.department_name) : (catOf(w.category_id)?.name || w.department_name))}${w.office_name ? ' · ' + esc(w.office_name) : ''}</div>
     <h3>${esc(w.title)}</h3>
     ${w.term_label ? `<span class="term-chip">${esc(w.term_label)}</span>` : ''}
     <div class="meta">${PIN}${esc(w.place)}</div>
@@ -508,6 +513,14 @@ if (banners !== false) {
   const sp = new URLSearchParams(location.search), qv = sp.get('tesis'), kv = sp.get('k');
   if (qv && venues.some((v) => v.id === +qv)) $('#fVenue').value = qv;
   if (kv && [...$('#fCat').options].some((o) => o.value === kv)) $('#fCat').value = kv;
+  const unit = UNIT && deptOf(UNIT);
+  if (unit) {
+    if (![...$('#fDept').options].some((o) => +o.value === unit.id)) $('#fDept').insertAdjacentHTML('beforeend', `<option value="${unit.id}">${esc(unit.name)}</option>`);
+    $('#fDept').value = String(unit.id); fillOffices();
+    $('#grpName').innerHTML = `<i class="udot lg" style="background:${esc(unit.color || '#0092a8')}"></i>${esc(unit.menu_name || unit.name)}`;
+    $('#grpDesc').textContent = unit.descr || unit.name;
+    document.title = `${unit.menu_name || unit.name} | Nilüfer'de`;
+  }
   render();
   if (qv && PAGE === 'home') $('#etkinlikler').scrollIntoView();
   const pending = sessionStorage.getItem('pendingWorkshop');

@@ -1,8 +1,8 @@
-import { openPlan } from './yillik-plan.js?v=71';
-import { openReports, reportBadge } from './etkinlik-rapor.js?v=71';
-import { openArtists, artistBadge } from './sanatci-admin.js?v=71';
-import { openTrack, trackBadge, resetTrackRooms } from './salon-takip.js?v=71';
-import { sb, $, esc, errMsg, toast, mountChrome, initAccount, STATUS, fmtDate, fmtDateTime, cssUrl, uploadImage, applySettings, GENDERS, EDUCATION, ageOn, requirementParts, loadGroups, GROUP_DEFAULTS, isPhoneAccount, validTc, maskTc, NEIGHBORHOODS } from './lib.js?v=71';
+import { openPlan } from './yillik-plan.js?v=72';
+import { openReports, reportBadge } from './etkinlik-rapor.js?v=72';
+import { openArtists, artistBadge } from './sanatci-admin.js?v=72';
+import { openTrack, trackBadge, resetTrackRooms } from './salon-takip.js?v=72';
+import { sb, $, esc, errMsg, toast, mountChrome, initAccount, STATUS, fmtDate, fmtDateTime, cssUrl, uploadImage, applySettings, GENDERS, EDUCATION, ageOn, requirementParts, loadGroups, GROUP_DEFAULTS, isPhoneAccount, validTc, maskTc, NEIGHBORHOODS } from './lib.js?v=72';
 
 mountChrome();
 
@@ -674,9 +674,16 @@ function renderDepts() {
     const n = workshops.filter((w) => w.department_id === d.id).length;
     return `<div class="dept-block">
       <div class="dept-head">
-        <div><h4 data-dname="${d.id}">${esc(d.name)}</h4><span class="muted">${n} etkinlik · ${offs.length} büro</span></div>
+        <div><h4 data-dname="${d.id}"><i class="udot" style="background:${esc(d.color || '#0092a8')}"></i>${esc(d.name)}${d.is_active === false ? ' <span class="muted">(menüde gizli)</span>' : ''}</h4><span class="muted">${n} etkinlik · ${offs.length} büro</span></div>
         <div><button class="btn sm ghost" data-drename="${d.id}">Adını değiştir</button><button class="btn sm danger" data-ddel="${d.id}">Sil</button></div>
       </div>
+      <form class="unit-form" data-unit="${d.id}">
+        <label>Menüdeki adı<input data-u="menu_name" value="${esc(d.menu_name || '')}" maxlength="40" placeholder="ör. Kadın ve Çocuk"></label>
+        <label>Renk<input data-u="color" type="color" value="${esc(d.color || '#0092a8')}"></label>
+        <label class="wide">Kısa açıklama<input data-u="descr" value="${esc(d.descr || '')}" maxlength="300" placeholder="Birim sayfasında başlığın altında görünür"></label>
+        <label class="check"><input data-u="is_active" type="checkbox" ${d.is_active === false ? '' : 'checked'}> Sitede “Birimler” menüsünde göster</label>
+        <button class="btn sm" type="submit">Birim bilgilerini kaydet</button>
+      </form>
       <table class="office-table"><thead><tr><th>Büro</th><th>Büro sorumlusu</th><th style="width:70px">Sıra</th><th></th></tr></thead><tbody>
       ${offs.map((o) => `<tr data-office="${o.id}"><td><input data-of="name" value="${esc(o.name)}" maxlength="120"></td>
         <td><input data-of="manager_name" value="${esc(o.manager_name || '')}" maxlength="100" placeholder="Ad soyad"></td>
@@ -695,6 +702,16 @@ $('#deptForm').addEventListener('submit', async (e) => {
   $('#deptName').value = ''; toast('Müdürlük eklendi.'); loadAll();
 });
 $('#deptList').addEventListener('submit', async (e) => {
+  const uf = e.target.closest('[data-unit]');
+  if (uf) {
+    e.preventDefault();
+    const v = (k) => uf.querySelector(`[data-u=${k}]`);
+    const menu = v('menu_name').value.trim();
+    if (menu && menu.length < 2) return toast('Menüdeki ad en az 2 karakter olmalı.', 'err');
+    const { error } = await sb.from('departments').update({ menu_name: menu || null, color: v('color').value, descr: v('descr').value.trim() || null, is_active: v('is_active').checked }).eq('id', +uf.dataset.unit);
+    if (error) return toast(errMsg(error), 'err');
+    toast('Birim bilgileri kaydedildi.'); loadAll(); return;
+  }
   const f = e.target.closest('[data-addoffice]'); if (!f) return; e.preventDefault();
   const name = f.querySelector('[data-new=name]').value.trim(); if (name.length < 2) return toast('Büro adını girin.', 'err');
   const manager = f.querySelector('[data-new=manager]').value.trim() || null;
