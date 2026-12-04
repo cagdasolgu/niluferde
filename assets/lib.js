@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=77';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=78';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -242,13 +242,7 @@ export function mountChrome(active = '') {
       <div class="navrow">
         <nav class="main" id="mainNav">
           <div class="dd"><a href="index.html#etkinlikler" class="dd-top ${['etkinlik', 'ucretsiz', 'ucretli', 'sanatci'].includes(active) ? 'active' : ''}" aria-haspopup="true">Etkinlikler <span class="caret">⌄</span></a>
-            <div class="dd-menu mega mega-l"><div class="mega-cols">
-              <div class="mcol"><a href="etkinlikler.html" class="mhead"><span data-group-menu="etkinlik">Kültür-Sanat Etkinlikleri</span><small data-group-note="etkinlik">Biletli</small></a><div id="ddEv"></div></div>
-              <div class="mcol"><a href="ucretsiz.html" class="mhead"><span data-group-menu="kisa">Kısa Dönem Atölyeler</span><small data-group-note="kisa">Ücretsiz</small></a><div id="ddFree"></div></div>
-              <div class="mcol"><a href="atolyeler.html" class="mhead"><span data-group-menu="uzun">Uzun Dönem Sanat Eğitimleri</span><small data-group-note="uzun">Aylık ücretli</small></a><div id="ddPaid"></div></div>
-              <span id="ddCustom" style="display:contents"></span></div>
-              <a href="sanatci.html" class="mega-foot">Sahnede yer almak ister misiniz? <b>Sanatçı Başvurusu →</b></a>
-            </div></div>
+            <div class="dd-menu" id="ddEtk"><a href="etkinlikler.html">Kültür-Sanat Etkinlikleri</a><a href="ucretsiz.html">Atölye ve Eğitimler</a></div></div>
           <div class="dd"><a href="tesisler.html" class="dd-top ${['tesis', 'rezervasyon', 'salon', 'studyo'].includes(active) ? 'active' : ''}" aria-haspopup="true">Tesisler <span class="caret">⌄</span></a>
             <div class="dd-menu" id="ddVen"><a href="tesisler.html">Tüm tesisler</a></div></div>
           <a href="haberler.html" ${active === 'haber' ? 'class="active"' : ''}>Haberler</a>
@@ -327,18 +321,33 @@ async function fillCategoryMenus() {
   const link = (href, name) => `<a href="${href}">${esc(name)}</a>`;
   const free = data.filter((c) => (c.kind || 'kisa') === 'kisa'), paid = data.filter((c) => c.kind === 'uzun' || c.kind === 'koro');
   const ev = data.filter((c) => c.kind === 'etkinlik');
-  if ($('#ddEv')) $('#ddEv').innerHTML = ev.map((c) => link(`etkinlikler.html?c=${c.id}`, c.name)).join('');
-  if ($('#ddFree')) $('#ddFree').innerHTML = free.map((c) => link(`ucretsiz.html?k=${c.id}`, c.name)).join('');
-  if ($('#ddPaid')) $('#ddPaid').innerHTML = paid.map((c) => link(`atolyeler.html?b=${c.id}`, c.name)).join('');
-  // Personelin eklediği üst kategoriler: "Atölye ve Eğitimler" altında ayrı sütun
   const g = await loadGroups();
-  if ($('#ddCustom')) $('#ddCustom').innerHTML = g._custom.filter((x) => x.is_active).map((x) => {
-    const cs = data.filter((c) => c.kind === x.key);
-    return `<div class="mcol"><a href="ucretsiz.html?g=${encodeURIComponent(x.key)}" class="mhead"><span>${esc(x.menu)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ''}</a>
-      <div>${cs.map((c) => link(`ucretsiz.html?g=${encodeURIComponent(x.key)}&k=${c.id}`, c.name)).join('')}</div></div>`;
-  }).join('');
-  // Türün üzerine gelince yanda ikinci liste: o türdeki tesislerin adları
   const { data: ven } = await sb.from('venues').select('id,name,kind,sort').eq('is_active', true).order('sort').order('name');
+  // Etkinlikler: tek sütun; satırın üzerine gelince sola doğru ikinci liste
+  if ($('#ddEtk')) {
+    const fly = (href, title, note, inner, cls = '') => `<div class="dd-sub-wrap">
+        <a href="${href}" class="dd-sub-top"><span class="sub-t">${esc(title)}${note ? `<small class="dd-sub">${esc(note)}</small>` : ''}</span><span class="fly-caret" aria-hidden="true">‹</span></a>
+        <div class="dd-fly ${cls}">${inner}</div></div>`;
+    const head = (href, name) => `<a href="${href}" class="fly-ev">${esc(name)}</a>`;
+    const kisa = g.kisa || {}, uzun = g.uzun || {}, etk = g.etkinlik || {};
+    const custom = g._custom.filter((x) => x.is_active);
+    const edu = head('ucretsiz.html', kisa.menu || 'Kısa Dönem Atölyeler', kisa.note) + free.map((c) => link(`ucretsiz.html?k=${c.id}`, c.name)).join('')
+      + head('atolyeler.html', uzun.menu || 'Uzun Dönem Sanat Eğitimleri', uzun.note) + paid.map((c) => link(`atolyeler.html?b=${c.id}`, c.name)).join('')
+      + custom.map((x) => head(`ucretsiz.html?g=${encodeURIComponent(x.key)}`, x.menu, x.note)
+        + data.filter((c) => c.kind === x.key).map((c) => link(`ucretsiz.html?g=${encodeURIComponent(x.key)}&k=${c.id}`, c.name)).join('')).join('');
+    // Kadın ve Çocuk Akademileri: Kadın ve Aile birimi etkinlikleri + akademi tesisleri
+    const { data: kd } = await sb.from('departments').select('id').ilike('name', 'Kadın%').eq('is_active', true).limit(1);
+    const acad = (ven || []).filter((v) => v.kind === 'akademi');
+    const acadHref = kd?.[0] ? `ucretsiz.html?d=${kd[0].id}` : 'tesisler.html?tur=akademi';
+    $('#ddEtk').innerHTML =
+      fly('etkinlikler.html', etk.menu || 'Kültür-Sanat Etkinlikleri', etk.note || 'Biletli',
+        head('etkinlikler.html', 'Tüm etkinlikler') + ev.map((c) => link(`etkinlikler.html?c=${c.id}`, c.name)).join(''))
+      + fly('ucretsiz.html', 'Atölye ve Eğitimler', 'Kısa ve uzun dönem', edu, 'heads-m')
+      + (acad.length || kd?.[0] ? fly(acadHref, 'Kadın ve Çocuk Akademileri', `${acad.length} akademi`,
+        head(acadHref, 'Akademi etkinlikleri') + `<div class="fly-head">Akademiler</div>` + acad.map((v) => link(`tesis.html?id=${v.id}`, v.name)).join('')) : '')
+      + `<a href="sanatci.html" class="dd-all dd-artist">Sahnede yer almak ister misiniz? <b>Sanatçı Başvurusu →</b></a>`;
+  }
+  // Türün üzerine gelince yanda ikinci liste: o türdeki tesislerin adları
   if ($('#ddVen') && ven?.length) {
     const of = (k) => ven.filter((v) => (v.kind || 'diger') === k);
     $('#ddVen').innerHTML = `<div class="dd-resv"><a href="rezervasyon.html" class="resv-head">Tesis Rezervasyonu</a>

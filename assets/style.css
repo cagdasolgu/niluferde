@@ -1677,3 +1677,23 @@ img.logo-wait{visibility:hidden;min-width:150px}
 .resv-body b{font-size:18px;color:var(--primary)}
 .resv-body span{font-size:14px;color:var(--muted)}
 .resv-body .resv-go{color:var(--primary);font-weight:600;margin-top:4px}
+
+/* ---------- Etkinlikler: tek sütun, satırların yanında ikinci liste ---------- */
+#ddEtk{min-width:270px}
+#ddEtk .dd-sub-top .sub-t{display:flex;flex-direction:column;margin-right:auto;line-height:1.25}
+#ddEtk .dd-sub-top .sub-t .dd-sub{margin-top:2px}
+#ddEtk .dd-sub-wrap>a.dd-sub-top{font-weight:600 !important}
+.dd-fly a.fly-ev,.dd-fly a.fly-ev:first-child{font-weight:700 !important;color:var(--primary) !important}
+.dd-fly .fly-ev:not(:first-child){margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 6px 6px;padding-top:10px}
+.dd-fly .fly-head{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px;margin-top:4px;border-top:1px solid var(--line)}
+.dd-fly a{padding-left:20px}
+.dd-fly a.fly-ev{padding-left:12px}
+.dd-menu a.dd-artist{font-size:13px;font-weight:500 !important;color:var(--muted) !important;white-space:normal}
+.dd-menu a.dd-artist b{color:var(--primary)}
+@media (max-width:960px){
+  nav.main.open #ddEtk .dd-fly.heads-m{display:block !important;position:static;border:0;box-shadow:none;padding:0;margin:0;min-width:0;max-width:none;max-height:none;background:transparent}
+  nav.main.open #ddEtk .dd-fly.heads-m a:not(.fly-ev){display:none !important}
+  nav.main.open #ddEtk .dd-fly.heads-m a.fly-ev{padding-left:44px;border:0;margin:0;font-weight:500 !important;color:var(--text) !important}
+  nav.main.open #ddEtk .dd-fly.heads-m a.fly-ev small{display:none}
+  nav.main.open #ddEtk .dd-sub-top .dd-sub{display:none}
+}
