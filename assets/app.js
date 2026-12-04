@@ -1,5 +1,5 @@
-import { sb, esc, $, errMsg, toast, mountChrome, initAccount, STATUS, cssUrl, safeHref, eligibility, requirementParts, isChildEvent, profileComplete, ageOn, loadGroups, eventCard, isUpcoming, dayKey as dKey, fmtDay as fDay, calButton, facilityCard } from './lib.js?v=74';
-import { SUPABASE_URL } from './config.js?v=74';
+import { sb, esc, $, errMsg, toast, mountChrome, initAccount, STATUS, cssUrl, safeHref, eligibility, requirementParts, isChildEvent, profileComplete, ageOn, loadGroups, eventCard, isUpcoming, dayKey as dKey, fmtDay as fDay, calButton, facilityCard } from './lib.js?v=75';
+import { SUPABASE_URL } from './config.js?v=75';
 
 const PAGE = document.body.dataset.page === 'free' ? 'free' : 'home';   // home: yakında olanlar · free: tüm ücretsiz kurslar
 // Ücretsiz/kayıtlı programlar sayfası: ?g=<üst kategori> ile personelin eklediği üst kategoriler de bu sayfada listelenir
