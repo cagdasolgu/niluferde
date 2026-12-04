@@ -1,8 +1,8 @@
-import { openPlan } from './yillik-plan.js?v=73';
-import { openReports, reportBadge } from './etkinlik-rapor.js?v=73';
-import { openArtists, artistBadge } from './sanatci-admin.js?v=73';
-import { openTrack, trackBadge, resetTrackRooms } from './salon-takip.js?v=73';
-import { sb, $, esc, errMsg, toast, mountChrome, initAccount, STATUS, fmtDate, fmtDateTime, cssUrl, uploadImage, applySettings, GENDERS, EDUCATION, ageOn, requirementParts, loadGroups, GROUP_DEFAULTS, isPhoneAccount, validTc, maskTc, NEIGHBORHOODS } from './lib.js?v=73';
+import { openPlan } from './yillik-plan.js?v=74';
+import { openReports, reportBadge } from './etkinlik-rapor.js?v=74';
+import { openArtists, artistBadge } from './sanatci-admin.js?v=74';
+import { openTrack, trackBadge, resetTrackRooms } from './salon-takip.js?v=74';
+import { sb, $, esc, errMsg, toast, mountChrome, initAccount, STATUS, fmtDate, fmtDateTime, cssUrl, uploadImage, applySettings, GENDERS, EDUCATION, ageOn, requirementParts, loadGroups, GROUP_DEFAULTS, isPhoneAccount, validTc, maskTc, NEIGHBORHOODS, VENUE_KINDS, venueKindName } from './lib.js?v=74';
 
 mountChrome();
 
@@ -839,7 +839,8 @@ document.querySelectorAll('[data-setting]').forEach((el) => {
 /* ---------- MEKANLAR VE ODALAR ---------- */
 const imagesOf = (vid) => venueImages.filter((i) => i.venue_id === vid);
 function renderVenues() {
-  $('#venueList').innerHTML = venues.length ? venues.map((v) => {
+  const kOrder = (v) => { const i = VENUE_KINDS.findIndex((k) => k.key === (v.kind || 'diger')); return i < 0 ? 99 : i; };
+  $('#venueList').innerHTML = venues.length ? [...venues].sort((a, b) => kOrder(a) - kOrder(b) || (a.sort ?? 0) - (b.sort ?? 0)).map((v) => {
     const imgs = imagesOf(v.id), rs = rooms.filter((r) => r.venue_id === v.id);
     const n = workshops.filter((w) => w.venue_id === v.id).length;
     return `<div class="venue-block">
@@ -848,7 +849,7 @@ function renderVenues() {
       <div>
         <div class="dept-head">
           <div><h4>${esc(v.name)} ${v.is_active ? '' : '<span class="status iptal">Gizli</span>'}</h4>
-            <span class="muted">${esc(v.address || 'Adres girilmemiş')} · ${n} etkinlik · ${imgs.length} resim</span></div>
+            <span class="muted">${esc(venueKindName(v.kind))} · ${esc(v.address || 'Adres girilmemiş')} · ${n} etkinlik · ${imgs.length} resim</span></div>
           <div><button class="btn sm ghost" data-vedit="${v.id}">Düzenle / Resimler</button><button class="btn sm danger" data-vdel="${v.id}">Sil</button></div>
         </div>
         <div class="office-list">${rs.map((r) => `<span class="office-chip">${esc(r.name)}${r.capacity ? ` <span class="muted">(${r.capacity})</span>` : ''}
@@ -931,6 +932,8 @@ function openVenue(v = null) {
   editingVenue = v;
   $('#venueTitle').textContent = v ? 'Mekanı Düzenle' : 'Yeni Mekan';
   $('#vName').value = v?.name || ''; $('#vAddress').value = v?.address || ''; $('#vPhone').value = v?.phone || '';
+  $('#vKind').innerHTML = VENUE_KINDS.map((k) => `<option value="${k.key}">${esc(k.name)}</option>`).join('');
+  $('#vKind').value = v?.kind || 'kulturevi';
   $('#vMap').value = v?.map_url || ''; $('#vDesc').value = v?.description || '';
   $('#vSort').value = v?.sort ?? venues.length + 1; $('#vActive').checked = v ? v.is_active : true;
   gallery = v ? imagesOf(v.id).map((i) => ({ id: i.id, url: i.image_url })) : [];
@@ -944,7 +947,7 @@ $('#venueForm').addEventListener('submit', async (e) => {
   const row = {
     name: $('#vName').value.trim(), address: $('#vAddress').value.trim() || null, phone: $('#vPhone').value.trim() || null,
     map_url: $('#vMap').value.trim() || null, description: $('#vDesc').value.trim() || null,
-    sort: +$('#vSort').value || 0, is_active: $('#vActive').checked,
+    sort: +$('#vSort').value || 0, is_active: $('#vActive').checked, kind: $('#vKind').value || 'diger',
   };
   if (row.name.length < 2) return fail('Mekan adını girin.');
   if (row.map_url && !/^https:\/\//.test(row.map_url)) return fail('Harita bağlantısı https:// ile başlamalıdır.');

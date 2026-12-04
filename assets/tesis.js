@@ -1,4 +1,4 @@
-import { sb, $, esc, errMsg, mountChrome, initAccount, cssUrl, fmtDate, requirementParts } from './lib.js?v=73';
+import { sb, $, esc, errMsg, mountChrome, initAccount, cssUrl, fmtDate, requirementParts, venueKindName } from './lib.js?v=74';
 
 mountChrome('tesis');
 initAccount();
@@ -19,6 +19,7 @@ if (v.error || !v.data) {
   const t = v.data, images = imgs.data || [], rooms = rms.data || [];
   const events = (evs.data || []).filter((e) => e.venue_id === id);
   document.title = `${t.name} | Nilüfer'de`;
+  if ($('#backKind') && t.kind) { $('#backKind').href = `tesisler.html?tur=${encodeURIComponent(t.kind)}`; $('#backKind').textContent = `← ${venueKindName(t.kind)}`; }
   box.innerHTML = `
     <h1 class="page-title" style="margin-top:14px">${esc(t.name)}</h1>
     ${t.address ? `<p class="page-sub">${esc(t.address)}</p>` : ''}

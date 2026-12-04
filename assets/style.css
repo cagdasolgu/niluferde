@@ -1603,3 +1603,13 @@ img.logo-wait{visibility:hidden;min-width:150px}
 .unit-form label.wide{flex:1 1 260px}
 .unit-form label.check{flex-direction:row;align-items:center;gap:6px;color:var(--text)}
 .unit-form input[type=color]{width:56px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff}
+
+/* ---------- Tesisler sayfası ve menüsü ---------- */
+.venue-grid{margin-top:18px}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.vkind{margin-bottom:30px}
+.vkind h2{font-size:19px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+.vkind h2 a{color:var(--primary);text-decoration:none}
+.vkind h2 .muted{font-size:13px;font-weight:500}
+.dd-menu .dd-all{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;font-weight:600;color:var(--primary)}
+.dd-menu a small{font-weight:400}
