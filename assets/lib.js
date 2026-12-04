@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=72';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=73';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -220,7 +220,7 @@ export function mountChrome(active = '') {
   if (h) h.outerHTML = `
 <header>
   <div class="header-in">
-    <a href="index.html" class="logos" aria-label="Nilüfer'de ana sayfa">${logoImg(cachedLogos().head)}<span class="sep" aria-hidden="true"></span><span class="brand"><span>Nilüfer<b>'de</b></span><small>Etkinlik · atölye · kurs</small></span></a>
+    <a href="index.html" class="logos" aria-label="Nilüfer'de ana sayfa">${logoImg(cachedLogos().head)}</a>
     <div class="header-right">
       <div class="topbar">
         <a href="index.html#sss" class="hide-m">${I.search}Nasıl yardımcı olabiliriz?</a>
