@@ -56,10 +56,10 @@ grant execute on function public.sync_secret_ok(text) to service_role;
 create extension if not exists pg_net;
 select cron.schedule('sanatatolye-esitle', '37 4,13 * * *', $cron$
   select net.http_post(
-    url := 'https://arhemujgagimxkrpudao.supabase.co/functions/v1/sanatatolye-sync',
+    url := 'https://txamgmrtilodcaxfpgen.supabase.co/functions/v1/sanatatolye-sync',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFyaGVtdWpnYWdpbXhrcnB1ZGFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMDYwOTcsImV4cCI6MjExMTY4MjA5N30.wvazIU7_WBnlGBrcJcgiQw2EQRxXAbua7eLAMPVmhGo',
+      'Authorization', 'Bearer ' || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR4YW1nbXJ0aWxvZGNheGZwZ2VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTkyODUsImV4cCI6MjExMTkzNTI4NX0.49xEMrYMfqg9LqeunDfRogG0MIqQxgkfvT6POVM31gI',
       'x-sync-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'sanatatolye_sync_secret')),
     body := '{}'::jsonb,
     timeout_milliseconds := 120000);

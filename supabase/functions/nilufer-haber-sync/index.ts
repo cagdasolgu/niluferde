@@ -8,7 +8,7 @@ import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom";
 
 const BASE = "https://www.nilufer.bel.tr";
 const CATEGORY = "3";   // Kültür ve Sanat Kenti
-const UA = "Mozilla/5.0 (compatible; NiluferHayatBot/1.0; +https://cagdasolgu.github.io/kultur/)";
+const UA = "Mozilla/5.0 (compatible; NiluferHayatBot/1.0; +https://cagdasolgu.github.io/niluferde/)";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-sync-secret",

@@ -31,9 +31,9 @@ grant update, delete on public.news to authenticated;
 -- Her gün 07:23 ve 17:23 (TSİ) yeni haberleri kontrol et
 select cron.schedule('nilufer-haber-esitle', '23 4,14 * * *', $cron$
   select net.http_post(
-    url := 'https://arhemujgagimxkrpudao.supabase.co/functions/v1/nilufer-haber-sync',
+    url := 'https://txamgmrtilodcaxfpgen.supabase.co/functions/v1/nilufer-haber-sync',
     headers := jsonb_build_object('Content-Type','application/json',
-      'Authorization','Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFyaGVtdWpnYWdpbXhrcnB1ZGFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMDYwOTcsImV4cCI6MjExMTY4MjA5N30.wvazIU7_WBnlGBrcJcgiQw2EQRxXAbua7eLAMPVmhGo',
+      'Authorization','Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR4YW1nbXJ0aWxvZGNheGZwZ2VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTkyODUsImV4cCI6MjExMTkzNTI4NX0.49xEMrYMfqg9LqeunDfRogG0MIqQxgkfvT6POVM31gI',
       'x-sync-secret',(select decrypted_secret from vault.decrypted_secrets where name='sanatatolye_sync_secret')),
     body := '{}'::jsonb, timeout_milliseconds := 120000);
 $cron$);

@@ -5,7 +5,7 @@ import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom";
 
 const BASE = "https://nilufersanatatolye.com";
 const SOURCE = "nilufersanatatolye";
-const UA = "Mozilla/5.0 (compatible; NiluferHayatBot/1.0; +https://cagdasolgu.github.io/kultur/)";
+const UA = "Mozilla/5.0 (compatible; NiluferHayatBot/1.0; +https://cagdasolgu.github.io/niluferde/)";
 const GROUPS: Record<string, string> = {
   "1": "Müzik", "2": "Dans", "3": "Görsel Sanatlar", "4": "Drama",
 };

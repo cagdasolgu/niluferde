@@ -31,9 +31,9 @@ function siteBase(req: Request) {
   const fixed = env("SITE_URL").replace(/\/$/, "");
   if (fixed) return fixed;
   const o = req.headers.get("origin") || "";
-  if (/^https:\/\/cagdasolgu\.github\.io$/.test(o)) return o + "/kultur";
+  if (/^https:\/\/cagdasolgu\.github\.io$/.test(o)) return o + "/niluferde";
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) return o;
-  return "https://cagdasolgu.github.io/kultur";
+  return "https://cagdasolgu.github.io/niluferde";
 }
 
 const b64url = (a: Uint8Array) => btoa(String.fromCharCode(...a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

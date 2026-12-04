@@ -7,7 +7,7 @@ import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom";
 
 const BASE = "https://bilet.nilufer.bel.tr";
 const SOURCE = "biletnilufer";
-const UA = "Mozilla/5.0 (compatible; NiluferHayatBot/1.0; +https://cagdasolgu.github.io/kultur/)";
+const UA = "Mozilla/5.0 (compatible; NiluferHayatBot/1.0; +https://cagdasolgu.github.io/niluferde/)";
 const CAT_COLORS = ["#2563eb", "#db2777", "#7c3aed", "#ea580c", "#0d9488", "#ca8a04", "#4f46e5", "#be123c"];
 const MONTHS: Record<string, number> = {
   ocak: 1, şubat: 2, mart: 3, nisan: 4, mayıs: 5, haziran: 6, temmuz: 7, ağustos: 8, eylül: 9, ekim: 10, kasım: 11, aralık: 12,

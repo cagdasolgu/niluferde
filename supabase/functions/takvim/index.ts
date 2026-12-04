@@ -7,7 +7,7 @@
 // Yalnız herkese açık veriler okunur (anon anahtar, RLS). JWT doğrulaması kapalıdır: takvim uygulamaları oturumsuz ister.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SITE = "https://cagdasolgu.github.io/kultur/";
+const SITE = "https://cagdasolgu.github.io/niluferde/";
 const TZ = "Europe/Istanbul";
 
 const esc = (s: string) => (s ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
       for (const s of (x.sessions ?? []) as { at: string; venue?: string }[]) {
         const start = new Date(s.at); if (isNaN(+start) || start < since) continue;
         const cat = catName(x.category_id);
-        add({ uid: `bilet-${x.id}-${utc(start)}@kultur.nilufer`, start, end: new Date(+start + dur * 6e4), title: x.title,
+        add({ uid: `bilet-${x.id}-${utc(start)}@niluferde.nilufer`, start, end: new Date(+start + dur * 6e4), title: x.title,
           loc: building(s.venue) || (x.venue_names ?? [])[0] || "", cat: cat || "Kültür-Sanat",
           desc: [cat, x.details?.format, x.details?.sure, `Bilet: ${x.url}`].filter(Boolean).join(" · "), link: x.url });
       }
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
         const w = ws!.find((x) => x.id === s.workshop_id)!;
         const start = new Date(s.starts_at), end = s.ends_at ? new Date(s.ends_at) : new Date(+start + 90 * 6e4);
         const cat = catName(w.category_id);
-        add({ uid: `atolye-${s.id}@kultur.nilufer`, start, end, title: `${w.title} (ücretsiz atölye)`, loc: w.place || "",
+        add({ uid: `atolye-${s.id}@niluferde.nilufer`, start, end, title: `${w.title} (ücretsiz atölye)`, loc: w.place || "",
           cat: cat || "Atölye", desc: [cat, "Ücretsiz, kayıt gerekli", `Kayıt: ${SITE}ucretsiz.html`].filter(Boolean).join(" · "), link: `${SITE}ucretsiz.html` });
       }
     }

@@ -1,10 +1,15 @@
-# kultur – Nilüfer Belediyesi Atölye ve Eğitim Kayıt Sitesi
+# Nilüfer'de – Nilüfer Belediyesi etkinlik, atölye ve eğitim sitesi
+
+> Bu depo, Nilüfer Sanat sitesinin ([cagdasolgu/kultur](https://github.com/cagdasolgu/kultur), `e63a896`) ayrı bir kopyasıdır.
+> Kendi Supabase projesini kullanır: `txamgmrtilodcaxfpgen` (niluferde). Yayın: https://cagdasolgu.github.io/niluferde/
+> Şema `supabase/schema.sql` + `002`–`029` dosyalarıyla kuruldu (`004_mekan_oda.sql` uygulanmadı; yerine `004_mekanlar_odalar.sql`).
+> `029_kultur_canli_farklari.sql`: kultur canlı veritabanında olup depo dosyalarında olmayan düzeltmeler.
 
 Vatandaşların Nilüfer Belediyesi'nin ücretsiz atölye ve eğitimlerine çevrimiçi kayıt olduğu site.
 Görsel yapı [spor.nilufer.bel.tr](https://spor.nilufer.bel.tr) ile aynıdır.
 
 - **Ön yüz:** Sade HTML / CSS / JavaScript (derleme adımı yok) → GitHub Pages
-- **Arka uç:** Supabase (PostgreSQL + Auth). Proje: `nilufer-atolye` (`arhemujgagimxkrpudao`, Frankfurt)
+- **Arka uç:** Supabase (PostgreSQL + Auth). Proje: `nilufer-atolye` (`txamgmrtilodcaxfpgen`, Frankfurt)
 
 ## Sayfalar
 
@@ -119,8 +124,8 @@ select id from auth.users where email = 'personel@nilufer.bel.tr';
 Yetkiyi kaldırmak için: `delete from public.admins where user_id = (select id from auth.users where email = '...');`
 
 ### 3. Supabase Auth ayarları (Dashboard → Authentication)
-- **URL Configuration → Site URL:** sitenin yayın adresi (ör. `https://cagdasolgu.github.io/kultur/`)
-- **Redirect URLs:** aynı adresin altına `https://cagdasolgu.github.io/kultur/**`
+- **URL Configuration → Site URL:** sitenin yayın adresi (ör. `https://cagdasolgu.github.io/niluferde/`)
+- **Redirect URLs:** aynı adresin altına `https://cagdasolgu.github.io/niluferde/**`
 - **SMTP:** Supabase'in yerleşik e-posta servisi saatte birkaç e-postayla sınırlıdır; canlıya almadan önce belediyenin SMTP sunucusunu (Authentication → Emails → SMTP Settings) tanımlayın ve e-posta şablonlarını Türkçeleştirin.
 
 ### 4. Yayın (GitHub Pages)
