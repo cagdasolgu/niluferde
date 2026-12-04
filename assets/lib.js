@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=75';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=76';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -51,6 +51,13 @@ export async function uploadImage(file, folder) {
 }
 
 /* ---------- Katılımcı bilgileri ve etkinlik şartları ---------- */
+/** Birimlerin başvuru sayfaları — şimdilik yalnız Kültür ve Sosyal İşler Müdürlüğü (adı "Kültür" ile başlayan birim) */
+export const BASVURULAR = [
+  { href: 'studyo.html', name: '23 Nisan Müzik Stüdyosu', sub: 'Prova ve kayıt randevusu' },
+  { href: 'salon.html', name: 'Salon Tahsis Başvurusu', sub: 'Kurum ve kişiler için salon/sahne talebi' },
+  { href: 'sanatci.html', name: 'Sanatçı Başvurusu', sub: 'Belediye etkinliklerinde yer almak isteyen sanatçılar' },
+];
+export const basvurularOf = (d) => (/^kültür/i.test(d?.name || '') ? BASVURULAR : []);
 /** Tesis türleri (veritabanı: venues.kind; 031_tesis_turleri.sql ile aynı anahtarlar) */
 export const VENUE_KINDS = [
   { key: 'kulturevi', name: 'Kültürevleri ve sahneler' },
@@ -241,7 +248,7 @@ export function mountChrome(active = '') {
       </div>
       <div class="navrow">
         <nav class="main" id="mainNav">
-          <div class="dd" id="ddDeptWrap"><a href="ucretsiz.html" class="dd-top ${active === 'birim' ? 'active' : ''}" aria-haspopup="true">Birimler <span class="caret">⌄</span></a>
+          <div class="dd" id="ddDeptWrap"><a href="ucretsiz.html" class="dd-top ${['birim', 'studyo', 'salon', 'sanatci'].includes(active) ? 'active' : ''}" aria-haspopup="true">Birimler <span class="caret">⌄</span></a>
             <div class="dd-menu" id="ddDept"></div></div>
           <div class="dd"><a href="index.html#etkinlikler" class="dd-top ${['etkinlik', 'ucretsiz', 'ucretli'].includes(active) ? 'active' : ''}" aria-haspopup="true">Etkinlikler <span class="caret">⌄</span></a>
             <div class="dd-menu mega mega-l">
@@ -250,8 +257,6 @@ export function mountChrome(active = '') {
               <div class="mcol"><a href="atolyeler.html" class="mhead"><span data-group-menu="uzun">Uzun Dönem Sanat Eğitimleri</span><small data-group-note="uzun">Aylık ücretli</small></a><div id="ddPaid"></div></div>
               <span id="ddCustom" style="display:contents"></span>
             </div></div>
-          <div class="dd"><a href="studyo.html" class="dd-top ${['studyo', 'salon', 'sanatci'].includes(active) ? 'active' : ''}" aria-haspopup="true">Başvurular <span class="caret">⌄</span></a>
-            <div class="dd-menu"><a href="studyo.html">23 Nisan Müzik Stüdyosu<small class="dd-sub">Prova ve kayıt randevusu</small></a><a href="salon.html">Salon Tahsis Başvurusu<small class="dd-sub">Kurum ve kişiler için salon/sahne talebi</small></a><a href="sanatci.html">Sanatçı Başvurusu<small class="dd-sub">Belediye etkinliklerinde yer almak isteyen sanatçılar</small></a></div></div>
           <div class="dd"><a href="tesisler.html" class="dd-top ${active === 'tesis' ? 'active' : ''}" aria-haspopup="true">Tesisler <span class="caret">⌄</span></a>
             <div class="dd-menu" id="ddVen"><a href="tesisler.html">Tüm tesisler</a></div></div>
           <a href="haberler.html" ${active === 'haber' ? 'class="active"' : ''}>Haberler</a>
@@ -279,7 +284,7 @@ export function mountChrome(active = '') {
       </div>
     </div>
     <div class="f-links">
-      <a href="index.html#sss">Sıkça Sorulan Sorular</a><a href="#">Kullanım Koşulları</a><a href="#">Gizlilik Politikası</a><a href="#">Çerez Politikası</a><a href="kvkk.html">KVKK Aydınlatma Metni</a>
+      ${BASVURULAR.map((b) => `<a href="${b.href}">${esc(b.name)}</a>`).join('')}<a href="index.html#sss">Sıkça Sorulan Sorular</a><a href="#">Kullanım Koşulları</a><a href="#">Gizlilik Politikası</a><a href="#">Çerez Politikası</a><a href="kvkk.html">KVKK Aydınlatma Metni</a>
     </div>
     <p class="copy">Nilüfer Belediyesi. Copyright ©${new Date().getFullYear()} Tüm Hakları Saklıdır.</p>
   </div>
@@ -343,7 +348,14 @@ async function fillCategoryMenus() {
   // Birimler (müdürlükler): renkli noktayla; yalnız açık olanlar
   const { data: deps } = await sb.from('departments').select('id,name,menu_name,color,is_active,sort').eq('is_active', true).order('sort').order('name');
   if ($('#ddDept')) {
-    if (deps?.length) $('#ddDept').innerHTML = deps.map((d) => `<a href="ucretsiz.html?d=${d.id}"><i class="udot" style="background:${esc(d.color || '#0092a8')}"></i>${esc(d.menu_name || d.name)}</a>`).join('');
+    const item = (d) => `<i class="udot" style="background:${esc(d.color || '#0092a8')}"></i>${esc(d.menu_name || d.name)}`;
+    if (deps?.length) $('#ddDept').innerHTML = deps.map((d) => {
+      const bs = basvurularOf(d);
+      if (!bs.length) return `<a href="ucretsiz.html?d=${d.id}">${item(d)}</a>`;
+      return `<div class="dd-sub-wrap"><a href="ucretsiz.html?d=${d.id}" class="dd-sub-top">${item(d)}<span class="fly-caret" aria-hidden="true">›</span></a>
+        <div class="dd-fly r keep-m"><a href="ucretsiz.html?d=${d.id}" class="fly-ev">${esc(d.menu_name || d.name)} etkinlikleri</a>
+          <div class="fly-head">Başvurular</div>${bs.map((b) => `<a href="${b.href}">${esc(b.name)}<small class="dd-sub">${esc(b.sub)}</small></a>`).join('')}</div></div>`;
+    }).join('');
     else $('#ddDeptWrap')?.remove();
   }
   // Tesisler: tek tek değil türlere göre (sayısıyla); boş türler gösterilmez

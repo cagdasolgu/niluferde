@@ -1,5 +1,5 @@
-import { sb, esc, $, errMsg, toast, mountChrome, initAccount, STATUS, cssUrl, safeHref, eligibility, requirementParts, isChildEvent, profileComplete, ageOn, loadGroups, eventCard, isUpcoming, dayKey as dKey, fmtDay as fDay, calButton, facilityCard } from './lib.js?v=75';
-import { SUPABASE_URL } from './config.js?v=75';
+import { sb, esc, $, errMsg, toast, mountChrome, initAccount, STATUS, cssUrl, safeHref, eligibility, requirementParts, isChildEvent, profileComplete, ageOn, loadGroups, eventCard, isUpcoming, dayKey as dKey, fmtDay as fDay, calButton, facilityCard, basvurularOf } from './lib.js?v=76';
+import { SUPABASE_URL } from './config.js?v=76';
 
 const PAGE = document.body.dataset.page === 'free' ? 'free' : 'home';   // home: yakında olanlar · free: tüm ücretsiz kurslar
 // Ücretsiz/kayıtlı programlar sayfası: ?g=<üst kategori> ile personelin eklediği üst kategoriler de bu sayfada listelenir
@@ -505,6 +505,8 @@ if (banners !== false) {
     $('#fDept').value = String(unit.id); fillOffices();
     $('#grpName').innerHTML = `<i class="udot lg" style="background:${esc(unit.color || '#0092a8')}"></i>${esc(unit.menu_name || unit.name)}`;
     $('#grpDesc').textContent = unit.descr || unit.name;
+    const bs = basvurularOf(unit);
+    if (bs.length) $('#grpDesc').insertAdjacentHTML('afterend', `<div class="unit-apps"><b>Başvurular:</b>${bs.map((b) => `<a href="${b.href}">${esc(b.name)}</a>`).join('')}</div>`);
     document.title = `${unit.menu_name || unit.name} | Nilüfer'de`;
   }
   render();
